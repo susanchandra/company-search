@@ -7,9 +7,28 @@
     <meta name="description" content="Find a company by name, old name or company number, even with spelling mistakes. All companies are made up." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%230b5f60' stroke-width='4'/%3E%3Cpath d='m21 21 8 8' stroke='%230b5f60' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
     <title>Company Search</title>
+    <script>
+      // If the code of the page cannot be downloaded, styles.css shows .load-failed.
+      addEventListener('error', ({ target }) => {
+        if (target instanceof HTMLScriptElement) document.documentElement.classList.add('failed');
+      }, true);
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces everything inside #root as soon as it is ready. -->
+    <div id="root">
+      <header class="top">
+        <div class="width">
+          <h1>Find the right company, even if you type the name wrong</h1>
+          <p class="loading">Loading the companies…</p>
+          <p class="load-failed" role="alert">The search could not load. Check your internet, then reload the page.</p>
+          <noscript>
+            <style>.loading { display: none; }</style>
+            <p>This page needs JavaScript. Turn it on in your browser, then reload the page.</p>
+          </noscript>
+        </div>
+      </header>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

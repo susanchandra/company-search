@@ -61,6 +61,10 @@ footer p { padding-top: 1rem; border-top: 1px solid var(--line); }
 .top p { margin-top: 0.75rem; font-size: 1.0625rem; }
 .search { margin-top: 1.5rem; container-type: inline-size; }
 
+/* index.html shows one of these until the page is ready. */
+.load-failed, .failed .loading { display: none; }
+.failed .load-failed { display: block; }
+
 /* After a search the heading is one small line. It scrolls away, and the search box stays. */
 .top-small { position: sticky; top: -1.75rem; z-index: 1; padding: 0.5rem 0 0.75rem; }
 .top-small h1 { font-size: 0.9375rem; font-weight: 600; line-height: 1.25rem; letter-spacing: 0; color: var(--accent); }
