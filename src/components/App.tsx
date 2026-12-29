@@ -20,6 +20,7 @@ export function App() {
   const outcome = useMemo(() => search(query), [query]);
   const { visible, hiddenCount } = applyFilters(outcome.type === 'results' ? outcome.results : [], filters);
   const filterCount = countFilters(filters);
+  const started = outcome.type !== 'empty';
 
   /** For buttons that disappear when pressed: moves keyboard and screen reader users to the answer. */
   function goTo(nextQuery: string, nextFilters: Filters) {
@@ -31,25 +32,29 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="title">
-        <h1>Company Search</h1>
+      <header className={started ? 'top top-small' : 'top'}>
+        <div className="width">
+          <h1>{started ? 'Find the right company' : 'Find the right company, even if you type the name wrong'}</h1>
+          {!started && <p>Search {companies.length} sample companies by name, old name or company number.</p>}
+          <SearchBox
+            query={query}
+            onType={(typed) => {
+              changeWhileTyping({ query: typed, filters });
+              scrollTo(0, 0);
+            }}
+            onClear={() => change({ query: '', filters })}
+          />
+        </div>
       </header>
 
-      <SearchBox
-        query={query}
-        onType={(typed) => {
-          changeWhileTyping({ query: typed, filters });
-          scrollTo(0, 0);
-        }}
-        onClear={() => change({ query: '', filters })}
-      />
-
-      <div className="small-screen-filters">
-        <button type="button" className="button" onClick={() => setPanelOpen(true)}>
-          {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
-        </button>
-        <ActiveFilters filters={filters} onChange={(next) => goTo(query, next)} />
-      </div>
+      {(started || filterCount > 0) && (
+        <div className="small-screen-filters width">
+          <button type="button" className="button" onClick={() => setPanelOpen(true)}>
+            {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
+          </button>
+          <ActiveFilters filters={filters} onChange={(next) => goTo(query, next)} />
+        </div>
+      )}
       {panelOpen && (
         <FilterPanel
           filters={filters}
@@ -63,7 +68,7 @@ export function App() {
         />
       )}
 
-      <div className="columns">
+      <div className="columns width">
         <aside className="side-filters" aria-label="Filters">
           <FilterFields filters={filters} onChange={setFilters} />
         </aside>
@@ -81,7 +86,9 @@ export function App() {
         </main>
       </div>
 
-      <footer>All {companies.length} companies here are made up. This is a sample project, not an official register.</footer>
+      <footer className="width">
+        <p>All {companies.length} companies here are made up. This is a sample project, not an official register.</p>
+      </footer>
     </div>
   );
 }

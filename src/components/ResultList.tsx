@@ -1,7 +1,14 @@
-import type { Company } from '../data/company.ts';
+import type { Company, Status } from '../data/company.ts';
 import { formatCapital, formatDate } from '../format/format.ts';
 import { nameKey } from '../search/normalise.ts';
 import type { SearchResult } from '../search/types.ts';
+
+const STATUS_COLOURS: Record<Status, string> = {
+  Active: 'label-green',
+  'Under Liquidation': 'label-amber',
+  'Strike Off': 'label-red',
+  Amalgamated: 'label-grey',
+};
 
 export function ResultList({ results }: { results: SearchResult[] }) {
   return (
@@ -9,7 +16,7 @@ export function ResultList({ results }: { results: SearchResult[] }) {
       <div className="company column-names" aria-hidden="true">
         <span className="name">Company</span>
         <span className="state">State</span>
-        <span className="year">Year</span>
+        <span className="date">Incorporated</span>
         <span className="status">Status</span>
         <span className="capital">Paid-up capital</span>
       </div>
@@ -38,13 +45,12 @@ function CompanyRow({ company }: { company: Company }) {
     <li className="company">
       <h3 className="name">{company.name}</h3>
       <span className="state"><Hidden>State: </Hidden>{company.state}</span>
-      <span className="year"><Hidden>Year: </Hidden>{company.incorporated.slice(0, 4)}</span>
+      <span className="date"><Hidden>Incorporated: </Hidden>{formatDate(company.incorporated)}</span>
       <span className="status">
         <Hidden>Status: </Hidden>
-        <span className={company.status === 'Active' ? undefined : 'not-active'}>{company.status}</span>
+        <span className={`label ${STATUS_COLOURS[company.status]}`}>{company.status}</span>
       </span>
       <span className="number"><Hidden>Company number: </Hidden>{company.number}</span>
-      <span className="date"><span className="field-name">Incorporated </span>{formatDate(company.incorporated)}</span>
       <span className="capital"><span className="field-name">Paid-up capital </span>{formatCapital(company.capital)}</span>
       {company.oldName && <span className="old-name">Old name: {company.oldName}</span>}
     </li>

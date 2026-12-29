@@ -1,5 +1,6 @@
 :root {
   --paper: #f5f7f6;
+  --top: #d9ebe8;
   --surface: #ffffff;
   --ink: #17292b;
   --quiet: #50625f;
@@ -12,7 +13,7 @@
   background: var(--paper);
   font: 1rem/1.5 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   /* Keeps a focused result from hiding under the search box. */
-  scroll-padding-top: 7rem;
+  scroll-padding-top: 6rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -38,48 +39,60 @@ h2:focus { outline: none; }
 
 /* ---- Page ---- */
 
-.page {
-  max-width: 78rem;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 0 1rem;
-  display: flex;
-  flex-direction: column;
-}
-.title { padding: 0.75rem 0 0; }
-.title h1 { font-size: 1rem; font-weight: 600; color: var(--accent); }
+.page { min-height: 100vh; display: flex; flex-direction: column; }
+.width { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: 1rem; }
 .columns { flex: 1; padding-top: 1.25rem; }
 .side-filters { display: none; }
-footer {
-  margin-top: 3rem;
-  padding: 1rem 0 1.5rem;
-  border-top: 1px solid var(--line);
-  color: var(--quiet);
-  font-size: 0.875rem;
-}
+footer { margin-top: 3rem; padding-bottom: 1.5rem; color: var(--quiet); font-size: 0.875rem; }
+footer p { padding-top: 1rem; border-top: 1px solid var(--line); }
 
-/* ---- Search box ---- */
+/* ---- Top area ---- */
 
-.search {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0 -1rem;
-  padding: 0.5rem 1rem 0.75rem;
-  background: var(--paper);
+.top { padding: 2rem 0 2.25rem; background: var(--top); }
+.top h1 {
+  max-width: 24em;
+  font-size: clamp(1.875rem, 1.4rem + 2.1vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
-.search label { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; }
+.top p { margin-top: 0.75rem; font-size: 1.0625rem; }
+.search { margin-top: 1.5rem; }
+
+/* After a search the heading is one small line. It scrolls away, and the search box stays. */
+.top-small { position: sticky; top: -1.75rem; z-index: 1; padding: 0.5rem 0 0.75rem; }
+.top-small h1 { font-size: 0.9375rem; font-weight: 600; line-height: 1.25rem; letter-spacing: 0; color: var(--accent); }
+.top-small .search { margin-top: 0.5rem; }
+
 .search-field { position: relative; }
 .search input {
   width: 100%;
   height: 3.5rem;
-  padding: 0 5rem 0 1rem;
+  padding: 0 4.75rem 0 3rem;
   font-size: 1.125rem;
   background: var(--surface);
   border: 2px solid var(--accent);
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 4px 16px rgb(11 95 96 / 0.16);
 }
+/* Nothing typed means no Clear button, so the hint can use that space. */
+.search input:placeholder-shown { padding-right: 0.75rem; }
+.search input::placeholder { color: var(--quiet); opacity: 1; }
 .search input:focus-visible { outline-offset: 0; }
+.search-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  pointer-events: none;
+}
 .search-clear {
   position: absolute;
   inset: 0.25rem 0.25rem 0.25rem auto;
@@ -109,7 +122,7 @@ footer {
 
 /* ---- Filters ---- */
 
-.small-screen-filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
+.small-screen-filters { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; padding-top: 0.75rem; }
 .tags { display: contents; }
 .tag {
   min-height: 2.75rem;
@@ -178,16 +191,15 @@ legend { padding: 0; font-weight: 600; }
 .results { margin-top: 0.75rem; }
 .company {
   display: grid;
-  grid-template-columns: minmax(0, 6.5rem) 3rem minmax(0, 1fr);
+  grid-template-columns: 6.25rem 5.625rem minmax(0, 1fr);
   grid-template-areas:
     'name name name'
-    'state year status'
+    'state date status'
     'number number number'
-    'date date date'
     'capital capital capital'
     'old old old';
   column-gap: 0.5rem;
-  padding: 0.875rem 1rem;
+  padding: 0.75rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.5rem;
@@ -198,37 +210,52 @@ legend { padding: 0; font-weight: 600; }
 .results .same-name { padding-top: 4rem; }
 /* Shows where the group ends, so the next company does not look like part of it. */
 .results .same-name + ul { margin-top: 2rem; }
+.results .same-name + .same-name { margin-top: 0; }
 
 /* Long names wrap. The end of a name can be the only difference, so never cut it. */
-.name { grid-area: name; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.name { grid-area: name; font-size: 1.125rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .state { grid-area: state; }
-.year { grid-area: year; font-variant-numeric: tabular-nums; }
+/* Lined up on the right, so the years sit under each other. */
+.date { grid-area: date; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .status { grid-area: status; }
-.state, .year, .status { margin: 0.5rem 0; }
-.not-active {
-  padding: 0.125rem 0.375rem;
-  margin-left: -0.375rem;
-  font-weight: 600;
-  background: #e6eae9;
-  border-radius: 0.25rem;
-}
-.number { grid-area: number; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.date { grid-area: date; }
+.state, .date, .status { margin: 0.5rem 0; font-size: 0.9375rem; font-weight: 600; }
+.number { grid-area: number; font-size: 0.9375rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .capital { grid-area: capital; }
 .old-name { grid-area: old; overflow-wrap: anywhere; }
-.date, .capital, .old-name { font-size: 0.875rem; color: var(--quiet); }
+.capital, .old-name { font-size: 0.8125rem; color: var(--quiet); }
+
+.label { display: inline-block; padding: 0.125rem 0.5rem; font-size: 0.8125rem; line-height: 1.25rem; border-radius: 0.25rem; }
+.label-green { color: #14532d; background: #d5efdc; }
+.label-amber { color: #6b3f00; background: #fde6b3; }
+.label-red { color: #8a1c14; background: #fbd9d5; }
+.label-grey { color: #404b4a; background: #e0e5e4; }
+
+/* Narrow phones: slightly smaller, so "Under Liquidation" stays on the same line. */
+@media (max-width: 24.3125rem) {
+  .company { grid-template-columns: 5.75rem 5.125rem minmax(0, 1fr); }
+  .state, .date { font-size: 0.875rem; }
+  .label { padding-inline: 0.375rem; font-size: 0.75rem; }
+}
+
+/* Very small phones: no room for the status beside the date. */
+@media (max-width: 22.4375rem) {
+  .company {
+    grid-template-columns: 6.25rem 5.375rem;
+    grid-template-areas: 'name name' 'state date' 'status status' 'number number' 'capital capital' 'old old';
+  }
+  .status { margin-top: 0; }
+}
 
 /* ---- Tablet: rows ---- */
 
 @media (min-width: 40rem) {
-  .page { padding: 0 1.5rem; }
-  .search { margin: 0 -1.5rem; padding-inline: 1.5rem; }
+  .width { padding-inline: 1.5rem; }
   .examples { grid-template-columns: repeat(3, 1fr); }
 
   .company {
-    grid-template-columns: minmax(0, 1fr) 7.5rem 6rem 9rem;
+    grid-template-columns: minmax(0, 1fr) 7rem 6.5rem 9rem;
     grid-template-areas:
-      'name state year status'
+      'name state date status'
       'number . . .'
       'capital . . .'
       'old old old old';
@@ -238,23 +265,22 @@ legend { padding: 0; font-weight: 600; }
   }
   .column-names {
     display: grid;
-    grid-template-areas: 'name state year status';
+    grid-template-areas: 'name state date status';
     padding-block: 0.5rem;
     background: none;
   }
   .column-names > span { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--quiet); }
   .column-names .capital { display: none; }
   .results ul { gap: 0; margin-top: 0; }
-  .state, .year, .status { margin: 0; }
-  .date .field-name { display: none; }
-  /* Sits right under the year, however many lines the name takes. */
-  .date { grid-area: 1 / 3 / span 3 / span 2; margin-top: 1.5rem; }
+  .name { font-size: 1.0625rem; }
+  .state, .date, .status { margin: 0; }
 }
 
 /* ---- Laptop: filters at the side ---- */
 
 @media (min-width: 64rem) {
-  .title { padding-top: 1.25rem; }
+  .top { padding: 3rem 0; }
+  .top-small { padding: 0.5rem 0 0.75rem; }
   .search input { height: 4rem; font-size: 1.25rem; }
   .small-screen-filters { display: none; }
   .columns { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
@@ -262,8 +288,8 @@ legend { padding: 0; font-weight: 600; }
     display: grid;
     gap: 1.25rem;
     position: sticky;
-    top: 7.5rem;
-    max-height: calc(100vh - 8rem);
+    top: 6rem;
+    max-height: calc(100vh - 6.5rem);
     padding: 0.25rem;
     overflow-y: auto;
   }
@@ -272,12 +298,12 @@ legend { padding: 0; font-weight: 600; }
   .company {
     grid-template-columns: minmax(0, 1fr) 8rem 6.5rem 9.5rem 7.5rem;
     grid-template-areas:
-      'name state year status capital'
+      'name state date status capital'
       'number . . . .'
       'old old old old old';
   }
-  .column-names { grid-template-areas: 'name state year status capital'; }
+  .column-names { grid-template-areas: 'name state date status capital'; }
   .column-names .capital { display: block; }
-  .capital { text-align: right; font-size: 1rem; color: inherit; font-variant-numeric: tabular-nums; }
+  .capital { text-align: right; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .capital .field-name { display: none; }
 }

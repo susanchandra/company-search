@@ -42,22 +42,18 @@ function describe(props: Props): { heading: string; note?: string; body?: ReactN
   switch (outcome.type) {
     case 'empty':
       return {
-        heading: 'Which company are you looking for?',
-        note: 'Search by current name, old name or company number. Spelling mistakes are fine.',
+        heading: 'Try an example',
         body: (
-          <>
-            <p>Try an example:</p>
-            <ul className="examples">
-              {EXAMPLES.map((example) => (
-                <li key={example.query}>
-                  <button type="button" className="example" onClick={() => onSearch(example.query)}>
-                    <span>{example.what}</span>
-                    <strong>{example.query}</strong>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="examples">
+            {EXAMPLES.map((example) => (
+              <li key={example.query}>
+                <button type="button" className="example" onClick={() => onSearch(example.query)}>
+                  <span>{example.what}</span>
+                  <strong>{example.query}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
         ),
       };
 
