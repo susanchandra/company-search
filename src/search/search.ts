@@ -139,6 +139,9 @@ function strongestFirst(a: Match, b: Match): number {
     MATCH_KINDS.indexOf(a.kind) - MATCH_KINDS.indexOf(b.kind) ||
     a.missingCommonWords - b.missingCommonWords ||
     a.matched.main.localeCompare(b.matched.main) ||
+    // Without "India" first. If India was typed, names without it are already lower,
+    // because a missing common word was counted above.
+    Number(a.matched.words.includes('india')) - Number(b.matched.words.includes('india')) ||
     a.matched.words.length - b.matched.words.length ||
     a.matched.text.localeCompare(b.matched.text) ||
     // The same name: Active first, then newest (spec decision 2).

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { STATES } from '../src/data/company.ts';
+import { MATCH_KINDS } from '../src/search/types.ts';
 import { companies, find, names, numbers, search } from './helpers.ts';
 
 const YASHODEEP_AGRO = [
@@ -67,6 +68,38 @@ describe('names', () => {
     const expected = numbers(find('Indrayani Textiles (India) Private Limited'));
     expect(numbers(find('INDRAYANI  textiles india pvt. ltd.'))).toEqual(expected);
     expect(expected[0]).toBe('U88166TG2004PTC165212');
+  });
+
+  test('"India" not typed: names without India come first', () => {
+    const distinct = (query: string) => [...new Set(names(find(query)))];
+    expect(distinct('Yashodeep Agro')).toEqual([
+      'Yashodeep Agro Limited',
+      'Yashodeep Agro Private Limited',
+      'Yashodeep Agro India Limited',
+      'Yashodeep Agro India Private Limited',
+    ]);
+    expect(distinct('vasundhara steel')).toEqual([
+      'Vasundhra Steels Private Limited',
+      'Vasundhra Steels India Private Limited',
+    ]);
+  });
+
+  test('"India" typed: names with India come first', () => {
+    for (const query of ['Yashodeep Agro India', 'yashodeep agro (india)', 'india yashodeep agro']) {
+      const hasIndia = names(find(query)).map((name) => name.includes('India'));
+      expect(hasIndia, query).toEqual([true, true, false, false, false, false, false]);
+    }
+  });
+
+  test('the India rule holds for every main name, and never beats a stronger match', () => {
+    const mainNames = new Set(companies.map((c) => c.name.split(' ').slice(0, 2).join(' ')));
+    for (const main of mainNames) {
+      const current = find(main).filter((r) => r.kind === 'nameStarts');
+      const plain = names(current).map((name) => name.includes('India'));
+      expect(plain, main).toEqual([...plain].sort((a, b) => Number(a) - Number(b)));
+      const ranks = find(main).map((r) => MATCH_KINDS.indexOf(r.kind));
+      expect(ranks, main).toEqual([...ranks].sort((a, b) => a - b));
+    }
   });
 
   test('results appear while the name is still being typed', () => {
