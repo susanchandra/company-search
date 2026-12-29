@@ -1,50 +1,62 @@
 import type { Company } from '../data/company.ts';
 import { nameKey } from '../search/normalise.ts';
+import type { SearchResult } from '../search/types.ts';
 
-/** "date" is used in place of "year" when the state and year are not enough to tell companies apart. */
-export type DifferingField = 'state' | 'year' | 'date' | 'status' | 'capital';
+export type CompareField = 'state' | 'status' | 'date';
 
-export type LookalikeGroup = {
-  companies: Company[];
-  /** The fields to highlight. */
-  differs: DifferingField[];
-  warning: string;
+export type NameGroup = {
+  key: string;
+  /** The results with this name that the filters let through. */
+  shown: SearchResult[];
+  /** The details that differ between the companies shown. These are highlighted. */
+  compare: CompareField[];
+  /** Null when no other result has this name. */
+  warning: string | null;
 };
 
 /**
- * Finds companies that share a name. Pass every match, before filters are applied,
- * so a filter cannot hide the fact that a name is shared.
+ * Puts results with the same name together. `results` is every match and `visible` is what the
+ * filters let through, so a filter cannot hide the fact that a name is shared.
  */
-export function findLookalikes(companies: Company[]): LookalikeGroup[] {
-  const groups = new Map<string, Company[]>();
-  for (const company of companies) {
-    const key = nameKey(company.name);
-    groups.set(key, [...(groups.get(key) ?? []), company]);
+export function groupByName(results: SearchResult[], visible: SearchResult[]): NameGroup[] {
+  const isVisible = new Set(visible);
+  const groups = new Map<string, SearchResult[]>();
+  for (const result of results) {
+    const key = nameKey(result.company.name);
+    groups.set(key, [...(groups.get(key) ?? []), result]);
   }
-  return [...groups.values()]
-    .filter((group) => group.length > 1)
-    .map((group) => {
-      const differs = findDifferences(group);
-      return { companies: group, differs, warning: writeWarning(group.length, differs) };
-    });
+
+  return [...groups].flatMap(([key, all]) => {
+    const shown = all.filter((result) => isVisible.has(result));
+    if (shown.length === 0) return [];
+    const companies = shown.map((result) => result.company);
+    const compare = findDifferences(companies);
+    const warning = all.length > 1 ? writeWarning(all.length, companies, compare) : null;
+    return [{ key, shown, compare, warning }];
+  });
 }
 
-function findDifferences(group: Company[]): DifferingField[] {
-  const distinct = (value: (company: Company) => string | number) => new Set(group.map(value)).size;
-  const year = (company: Company) => company.incorporated.slice(0, 4);
+const countDistinct = (values: string[]) => new Set(values).size;
 
-  const differs: DifferingField[] = [];
-  if (distinct((c) => c.state) > 1) differs.push('state');
-  if (distinct((c) => c.state + year(c)) < group.length) differs.push('date');
-  else if (distinct(year) > 1) differs.push('year');
-  if (distinct((c) => c.status) > 1) differs.push('status');
-  if (distinct((c) => c.capital) > 1) differs.push('capital');
-  return differs;
+function findDifferences(companies: Company[]): CompareField[] {
+  const fields: [CompareField, string[]][] = [
+    ['state', companies.map((company) => company.state)],
+    ['status', companies.map((company) => company.status)],
+    ['date', companies.map((company) => company.incorporated)],
+  ];
+  return fields.filter(([, values]) => countDistinct(values) > 1).map(([field]) => field);
 }
 
-function writeWarning(count: number, differs: DifferingField[]): string {
-  const checks = differs
-    .filter((field) => field !== 'capital')
-    .map((field) => (field === 'date' ? 'full date' : field));
-  return `${count} companies share this name. Check the ${checks.join(', ')} and company number before you choose.`;
+function writeWarning(total: number, shown: Company[], compare: CompareField[]): string {
+  const hidden = total - shown.length;
+  const hiddenText = hidden > 0 ? `, ${hidden} ${hidden === 1 ? 'is' : 'are'} hidden by your filters` : '';
+  const warning = `${total} companies share this name${hiddenText}.`;
+  if (compare.length === 0) return warning;
+
+  // If two companies share a state and year, the year is not enough: point to the full date.
+  const stateAndYear = shown.map((company) => company.state + company.incorporated.slice(0, 4));
+  const date = countDistinct(stateAndYear) < shown.length ? 'full date' : 'date';
+  const words = compare.map((field) => (field === 'date' ? date : field));
+  const last = words.pop();
+  return `${warning} Compare the ${words.length > 0 ? `${words.join(', ')} and ` : ''}${last}.`;
 }

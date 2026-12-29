@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { STATES } from '../src/data/company.ts';
-import { matchLabel } from '../src/search/matchLabel.ts';
 import { companies, find, names, numbers, search } from './helpers.ts';
 
 const YASHODEEP_AGRO = [
@@ -11,9 +10,9 @@ const YASHODEEP_AGRO = [
 ];
 const QUILLON_AGRO = 'U91543WB1991PTC100411';
 
-const labelOf = (query: string, number: string) => {
+const kindOf = (query: string, number: string) => {
   const result = find(query).find((r) => r.company.number === number);
-  return result ? matchLabel(result) : 'not found';
+  return result ? result.kind : 'not found';
 };
 
 describe('names', () => {
@@ -25,13 +24,13 @@ describe('names', () => {
       'U71451TN2007PTC138908',
       'U91585RJ2016PTC180008',
     ]);
-    expect(first4.map(matchLabel)).toEqual(Array(4).fill('Similar spelling'));
+    expect(first4.map((r) => r.kind)).toEqual(Array(4).fill('nameSimilar'));
   });
 
   test('"Yashodeep Agro Private Limited": 4 exact matches first, Active first then newest', () => {
     const results = find('Yashodeep Agro Private Limited');
     expect(numbers(results).slice(0, 4)).toEqual(YASHODEEP_AGRO);
-    expect(results.filter((r) => matchLabel(r) === 'Exact name')).toHaveLength(4);
+    expect(results.filter((r) => r.kind === 'nameExact')).toHaveLength(4);
   });
 
   test('identical names: Active first, even when another status is newer', () => {
@@ -78,30 +77,27 @@ describe('names', () => {
 });
 
 describe('old names', () => {
-  test('"Westbrooke Healthcare": current name first, then old name, each labelled', () => {
+  test('"Westbrooke Healthcare": current name first, then old name', () => {
     const results = find('Westbrooke Healthcare');
     expect(numbers(results)).toEqual(['U84481UP1999PTC159184', 'U19826UP2022PTC129318']);
-    expect(results.map(matchLabel)).toEqual([
-      'Current name',
-      'Old name: Westbrooke Healthcare Private Limited',
-    ]);
+    expect(results.map((r) => r.kind)).toEqual(['nameStarts', 'oldNameStarts']);
   });
 
   test.each(['Everline Foods', 'Everline Foods Private Limited'])('"%s" finds Quillon Agro India', (query) => {
     expect(numbers(find(query))[0]).toBe(QUILLON_AGRO);
-    expect(labelOf(query, QUILLON_AGRO)).toBe('Old name: Everline Foods Pvt Ltd');
+    expect(kindOf(query, QUILLON_AGRO)).toMatch(/^oldName(Starts|Exact)$/);
   });
 });
 
 describe('company numbers', () => {
   test.each(['u91543wb1991ptc100411', ' U91543 WB 1991 PTC 100411 '])('"%s" finds exactly that company', (query) => {
     expect(numbers(find(query))).toEqual([QUILLON_AGRO]);
-    expect(labelOf(query, QUILLON_AGRO)).toBe('Company number');
+    expect(kindOf(query, QUILLON_AGRO)).toBe('numberExact');
   });
 
   test('"100411" finds the same company by part of its number', () => {
     expect(numbers(find('100411'))).toEqual([QUILLON_AGRO]);
-    expect(labelOf('100411', QUILLON_AGRO)).toBe('Part of company number');
+    expect(kindOf('100411', QUILLON_AGRO)).toBe('numberPart');
   });
 
   test.each([
@@ -110,7 +106,7 @@ describe('company numbers', () => {
     ['swapped', 'U91534WB1991PTC100411'],
   ])('a full number with one %s character is a close match, not an exact one', (_mistake, query) => {
     expect(numbers(find(query))).toEqual([QUILLON_AGRO]);
-    expect(labelOf(query, QUILLON_AGRO)).toBe('Company number, one character different');
+    expect(kindOf(query, QUILLON_AGRO)).toBe('numberClose');
   });
 });
 
@@ -122,7 +118,7 @@ describe('spelling mistakes', () => {
     const results = find(query);
     const expected = companies.filter((c) => c.name.startsWith(word));
     expect(numbers(results.slice(0, expected.length)).sort()).toEqual(expected.map((c) => c.number).sort());
-    expect(matchLabel(results[0]!)).toBe('Similar spelling');
+    expect(results[0]!.kind).toBe('nameSimilar');
     expect(results.every((r) => `${r.company.name} ${r.company.oldName}`.includes(word))).toBe(true);
   });
 

@@ -29,7 +29,8 @@ export type SearchOutcome =
   | { type: 'needMore' }
   /** Far longer than any company name or number. */
   | { type: 'tooLong' }
-  | { type: 'results'; results: SearchResult[] }
+  /** `corrected` is what we searched for, and is there only if we fixed a spelling mistake. */
+  | { type: 'results'; results: SearchResult[]; corrected?: string }
   /**
    * Nothing matched. `suggestions` holds up to 3 "Did you mean" names. `inState` is there when
    * the search would work without its state name, as in "yashodeep agro delhi".

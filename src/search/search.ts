@@ -47,7 +47,10 @@ export function createSearch(companies: Company[]): (query: string) => SearchOut
     const words = readQuery(typed, knownWords);
     if (words?.every((word) => isCommon(word.text))) return { type: 'needMore' };
     const byName = words ? searchNames(words, index) : [];
-    if (byName.length > 0) return toOutcome(byName);
+    if (words && byName.length > 0) {
+      const corrected = totalMistakes(words) > 0 && toTitle(words.map((word) => word.text));
+      return corrected ? { ...toOutcome(byName), corrected } : toOutcome(byName);
+    }
 
     // State names are never part of a company name, so leave them out of what we suggest.
     const found = findState(typed);
@@ -126,9 +129,9 @@ function matchName(words: ReadWord[], name: Name) {
 
 // ---- Order ----
 
-function toOutcome(matches: Match[]): SearchOutcome {
+function toOutcome(matches: Match[]) {
   const results = matches.sort(strongestFirst).map(({ company, kind }) => ({ company, kind }));
-  return { type: 'results', results };
+  return { type: 'results' as const, results };
 }
 
 function strongestFirst(a: Match, b: Match): number {
