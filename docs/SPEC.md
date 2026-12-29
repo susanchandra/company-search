@@ -75,6 +75,8 @@ How decision 4 is built:
 - "Private", "Limited" and "India" should count for little in matching, but still separate results that are otherwise equal. If "India" is not typed, names without it come first. If it is typed, names with it come first.
 - **Order of strength:** exact company number, exact name, exact old name, name starts with the query, all words present, similar spelling.
 - An exact match must never appear below a fuzzy one.
+- Ignore "M/s" at the start, "CIN" before a company number, and "The" and "Co" as whole words when there are other words.
+- Read Hindi digits as numbers. Other Hindi text cannot be searched, so say so.
 - Accept words in a different order, missing spaces ("yashodeepagro") and extra spaces ("blue peak").
 - Company number: ignore case and spaces, and accept part of the number.
 - Every result carries the reason it matched, and the label comes from that reason, not from separate logic.
@@ -85,7 +87,7 @@ How decision 4 is built:
 - React, TypeScript and Vite. Static site, no server.
 - Keep these separate: loading data, search (pure functions, no UI code), filters, look-alike grouping, UI components.
 - Convert the CSV to JSON at build time and fail the build if a row is invalid.
-- Keep the search, the filters and their values in the URL, so a result can be shared and the Back button works.
+- Keep the search, the filters and their values in the URL, so a result can be shared and the Back button works. One Back undoes all the typing, not one letter. With the filter panel open, Back closes it and keeps the filters.
 - Few dependencies. No unused code.
 - The README should explain how this would change for 40 lakh companies.
 
@@ -131,6 +133,12 @@ How decision 4 is built:
 | `zzqx blorptang` | Clear "nothing matched" message with what to try next |
 | `yashodeep agro delhi` | No match, with a "Search Yashodeep Agro in Delhi" button that turns on the normal Delhi filter. Devgiri Agro is not suggested. Works for all 10 states |
 | `yashodeep agro 2015` | No match, with a tip to search by name or number only. Years get nothing special |
+| `M/s Yashodeep Agro`, `The Yashodeep Agro`, `Yashodeep Agro Co` | Same as `Yashodeep Agro` |
+| `CIN: U91543WB1991PTC100411` | Exactly that company |
+| `यशोदीप एग्रो` | Asks for the name in English letters |
+| `Yashodeep एग्रो` | Results for Yashodeep, and says the Hindi word was not used |
+| `१००४११` | The same company as `100411` |
+| `!!!` | Asks for a name or number |
 | Empty, or only spaces | The starting screen, not an error |
 | `Private Limited` only | Asks for more of the name instead of listing hundreds |
 | 500 characters | Says the search is too long and asks for just the name or number. The limit is 100 letters and digits. Does not freeze or break the layout |
