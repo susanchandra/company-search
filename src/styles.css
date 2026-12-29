@@ -1,6 +1,7 @@
 :root {
   --paper: #f5f7f6;
   --top: #d9ebe8;
+  --mark: #bcddd7;
   --surface: #ffffff;
   --ink: #17292b;
   --quiet: #50625f;
@@ -167,6 +168,7 @@ legend { padding: 0; font-weight: 600; }
 
 .answer h2 { font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere; }
 .answer p { max-width: 38rem; margin-top: 0.25rem; color: var(--quiet); }
+.answer .note-above { margin: 0 0 0.75rem; color: inherit; overflow-wrap: anywhere; }
 .outcome > .button { margin-top: 0.75rem; }
 .outcome > p { margin-top: 1.5rem; font-weight: 600; }
 .examples { margin-top: 0.5rem; display: grid; gap: 0.5rem; }
@@ -194,6 +196,7 @@ legend { padding: 0; font-weight: 600; }
   grid-template-columns: 6.25rem 5.625rem minmax(0, 1fr);
   grid-template-areas:
     'name name name'
+    'why why why'
     'state date status'
     'number number number'
     'capital capital capital'
@@ -206,14 +209,24 @@ legend { padding: 0; font-weight: 600; }
 }
 .column-names { display: none; }
 .results ul { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
-/* The space above a shared name is where the look-alike warning goes in Phase 4. */
-.results .same-name { padding-top: 4rem; }
-/* Shows where the group ends, so the next company does not look like part of it. */
-.results .same-name + ul { margin-top: 2rem; }
-.results .same-name + .same-name { margin-top: 0; }
+
+/* Companies that share a name: a warning, then the companies. The space around the group
+   shows where it starts and ends. */
+.results .same-name, .results .same-name + section { margin-top: 1.5rem; }
+.warning {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  background: var(--top);
+  border-radius: 0.5rem;
+}
+/* The details to compare. The shadow adds colour around the text without taking space. */
+.differs { background: var(--mark); border-radius: 0.125rem; box-shadow: 0 0 0 0.1875rem var(--mark); }
+.status .differs { display: inline-block; }
 
 /* Long names wrap. The end of a name can be the only difference, so never cut it. */
 .name { grid-area: name; font-size: 1.125rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.why { grid-area: why; font-size: 0.875rem; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
 .state { grid-area: state; }
 /* Lined up on the right, so the years sit under each other. */
 .date { grid-area: date; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -224,7 +237,7 @@ legend { padding: 0; font-weight: 600; }
 .old-name { grid-area: old; overflow-wrap: anywhere; }
 .capital, .old-name { font-size: 0.8125rem; color: var(--quiet); }
 
-.label { display: inline-block; padding: 0.125rem 0.5rem; font-size: 0.8125rem; line-height: 1.25rem; border-radius: 0.25rem; }
+.label { display: block; width: fit-content; padding: 0.125rem 0.5rem; font-size: 0.8125rem; line-height: 1.25rem; border-radius: 0.25rem; }
 .label-green { color: #14532d; background: #d5efdc; }
 .label-amber { color: #6b3f00; background: #fde6b3; }
 .label-red { color: #8a1c14; background: #fbd9d5; }
@@ -241,7 +254,7 @@ legend { padding: 0; font-weight: 600; }
 @media (max-width: 22.4375rem) {
   .company {
     grid-template-columns: 6.25rem 5.375rem;
-    grid-template-areas: 'name name' 'state date' 'status status' 'number number' 'capital capital' 'old old';
+    grid-template-areas: 'name name' 'why why' 'state date' 'status status' 'number number' 'capital capital' 'old old';
   }
   .status { margin-top: 0; }
 }
@@ -256,6 +269,7 @@ legend { padding: 0; font-weight: 600; }
     grid-template-columns: minmax(0, 1fr) 7rem 6.5rem 9rem;
     grid-template-areas:
       'name state date status'
+      'why . . .'
       'number . . .'
       'capital . . .'
       'old old old old';
@@ -269,9 +283,10 @@ legend { padding: 0; font-weight: 600; }
     padding-block: 0.5rem;
     background: none;
   }
-  .column-names > span { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--quiet); }
+  .column-names > span { margin: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.5; color: var(--quiet); }
   .column-names .capital { display: none; }
   .results ul { gap: 0; margin-top: 0; }
+  .warning { border-radius: 0.5rem 0.5rem 0 0; }
   .name { font-size: 1.0625rem; }
   .state, .date, .status { margin: 0; }
 }
@@ -283,7 +298,7 @@ legend { padding: 0; font-weight: 600; }
   .top-small { padding: 0.5rem 0 0.75rem; }
   .search input { height: 4rem; font-size: 1.25rem; }
   .small-screen-filters { display: none; }
-  .columns { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .columns-with-filters { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
   .side-filters {
     display: grid;
     gap: 1.25rem;
@@ -299,6 +314,7 @@ legend { padding: 0; font-weight: 600; }
     grid-template-columns: minmax(0, 1fr) 8rem 6.5rem 9.5rem 7.5rem;
     grid-template-areas:
       'name state date status capital'
+      'why . . . .'
       'number . . . .'
       'old old old old old';
   }

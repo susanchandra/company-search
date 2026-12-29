@@ -1,7 +1,6 @@
 import type { Company, Status } from '../data/company.ts';
 import { formatCapital, formatDate } from '../format/format.ts';
-import { nameKey } from '../search/normalise.ts';
-import type { SearchResult } from '../search/types.ts';
+import type { CompareField, NameGroup } from '../lookalikes/lookalikes.ts';
 
 const STATUS_COLOURS: Record<Status, string> = {
   Active: 'label-green',
@@ -10,7 +9,13 @@ const STATUS_COLOURS: Record<Status, string> = {
   Amalgamated: 'label-grey',
 };
 
-export function ResultList({ results }: { results: SearchResult[] }) {
+type Props = {
+  groups: NameGroup[];
+  /** Why a company matched, by company number, for those that need it. */
+  labels: Map<string, string>;
+};
+
+export function ResultList({ groups, labels }: Props) {
   return (
     <div className="results">
       <div className="company column-names" aria-hidden="true">
@@ -20,39 +25,42 @@ export function ResultList({ results }: { results: SearchResult[] }) {
         <span className="status">Status</span>
         <span className="capital">Paid-up capital</span>
       </div>
-      {groupSameNames(results).map((group) => (
-        <ul key={group[0]!.number} className={group.length > 1 ? 'same-name' : undefined}>
-          {group.map((company) => <CompanyRow key={company.number} company={company} />)}
-        </ul>
+      {groups.map(({ key, warning, compare, shown }) => (
+        <section key={key} className={warning ? 'same-name' : undefined}>
+          {warning && <p className="warning">{warning}</p>}
+          <ul>
+            {shown.map(({ company }) => (
+              <CompanyRow key={company.number} company={company} compare={compare} label={labels.get(company.number)} />
+            ))}
+          </ul>
+        </section>
       ))}
     </div>
   );
 }
 
-/** Puts neighbours that share a name in one group. The search already sorts them side by side. */
-function groupSameNames(results: SearchResult[]): Company[][] {
-  const groups: Company[][] = [];
-  for (const { company } of results) {
-    const last = groups.at(-1);
-    if (last && nameKey(last[0]!.name) === nameKey(company.name)) last.push(company);
-    else groups.push([company]);
-  }
-  return groups;
-}
+type RowProps = { company: Company; compare: CompareField[]; label: string | undefined };
 
-function CompanyRow({ company }: { company: Company }) {
+function CompanyRow({ company, compare, label }: RowProps) {
+  const mark = (field: CompareField) => (compare.includes(field) ? 'differs' : undefined);
+  const labelIsOldName = label !== undefined && label !== 'Current name';
   return (
     <li className="company">
       <h3 className="name">{company.name}</h3>
-      <span className="state"><Hidden>State: </Hidden>{company.state}</span>
-      <span className="date"><Hidden>Incorporated: </Hidden>{formatDate(company.incorporated)}</span>
+      {label && <span className="why">{label}</span>}
+      <span className="state"><Hidden>State: </Hidden><span className={mark('state')}>{company.state}</span></span>
+      <span className="date">
+        <Hidden>Incorporated: </Hidden><span className={mark('date')}>{formatDate(company.incorporated)}</span>
+      </span>
       <span className="status">
         <Hidden>Status: </Hidden>
-        <span className={`label ${STATUS_COLOURS[company.status]}`}>{company.status}</span>
+        <span className={mark('status')}>
+          <span className={`label ${STATUS_COLOURS[company.status]}`}>{company.status}</span>
+        </span>
       </span>
       <span className="number"><Hidden>Company number: </Hidden>{company.number}</span>
       <span className="capital"><span className="field-name">Paid-up capital </span>{formatCapital(company.capital)}</span>
-      {company.oldName && <span className="old-name">Old name: {company.oldName}</span>}
+      {company.oldName && !labelIsOldName && <span className="old-name">Old name: {company.oldName}</span>}
     </li>
   );
 }

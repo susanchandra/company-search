@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import type { State } from '../data/company.ts';
+import { groupByName } from '../lookalikes/lookalikes.ts';
+import { cardLabels, noteAbove } from '../search/explain.ts';
 import type { SearchOutcome, SearchResult } from '../search/types.ts';
 import { ResultList } from './ResultList.tsx';
 
@@ -23,12 +25,14 @@ type Props = {
 
 /** Everything under the search box: the starting screen, the results, or what to do next. */
 export function Outcome(props: Props) {
-  const { headingRef, outcome } = props;
+  const { headingRef, query, outcome } = props;
+  const above = noteAbove(outcome, query);
   const { heading, note, body } = describe(props);
   return (
     <>
       {/* Screen readers read this part out whenever it changes. */}
       <div role="status" className="answer">
+        {above && <p className="note-above">{above}</p>}
         <h2 ref={headingRef} tabIndex={-1}>{heading}</h2>
         {note && <p>{note}</p>}
       </div>
@@ -100,13 +104,15 @@ function describe(props: Props): { heading: string; note?: string; body?: ReactN
       };
 
     case 'results':
-      return describeResults(props);
+      return describeResults(props, outcome.results);
   }
 }
 
-function describeResults({ visible, hiddenCount, onClearFilters }: Props) {
+function describeResults({ visible, hiddenCount, onClearFilters }: Props, results: SearchResult[]) {
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  const list = visible.length > 0 && <ResultList results={visible} />;
+  const list = visible.length > 0 && (
+    <ResultList groups={groupByName(results, visible)} labels={cardLabels(results)} />
+  );
   if (hiddenCount === 0) return { heading: `${count(visible.length, 'company', 'companies')} found`, body: list };
 
   const matches = visible.length > 0 ? count(hiddenCount, 'more match is', 'more matches are') : count(hiddenCount, 'match is', 'matches are');

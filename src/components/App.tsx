@@ -21,6 +21,8 @@ export function App() {
   const { visible, hiddenCount } = applyFilters(outcome.type === 'results' ? outcome.results : [], filters);
   const filterCount = countFilters(filters);
   const started = outcome.type !== 'empty';
+  // Filters do nothing without a search, but one that is already on must never be out of sight.
+  const showFilters = started || filterCount > 0;
 
   /** For buttons that disappear when pressed: moves keyboard and screen reader users to the answer. */
   function goTo(nextQuery: string, nextFilters: Filters) {
@@ -47,7 +49,7 @@ export function App() {
         </div>
       </header>
 
-      {(started || filterCount > 0) && (
+      {showFilters && (
         <div className="small-screen-filters width">
           <button type="button" className="button" onClick={() => setPanelOpen(true)}>
             {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
@@ -68,10 +70,12 @@ export function App() {
         />
       )}
 
-      <div className="columns width">
-        <aside className="side-filters" aria-label="Filters">
-          <FilterFields filters={filters} onChange={setFilters} />
-        </aside>
+      <div className={showFilters ? 'columns columns-with-filters width' : 'columns width'}>
+        {showFilters && (
+          <aside className="side-filters" aria-label="Filters">
+            <FilterFields filters={filters} onChange={setFilters} />
+          </aside>
+        )}
         <main>
           <Outcome
             headingRef={headingRef}
