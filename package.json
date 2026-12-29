@@ -5,13 +5,24 @@
   "type": "module",
   "scripts": {
     "data": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-data.ts",
+    "dev": "npm run data && vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
     "typecheck": "npm run data && tsc --noEmit",
     "test": "npm run data && vitest run",
     "spelling-report": "npm run data && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/spelling-report.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
