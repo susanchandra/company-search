@@ -53,7 +53,7 @@ All of these were checked against the file in Phase 1.
 
 | # | Question | Susan's decision |
 |---|---|---|
-| 1 | What does each result show first? | Name, then state, year and status. Capital and old name below. The company number is always visible. |
+| 1 | What does each result show first? | Name, then state, full date and status. Capital and old name below. The company number is always visible. |
 | 2 | How are identical names ordered? | Active first, then newest. |
 | 3 | A name is one company's current name and another's old name. Which comes first? | Current name first, then old name with a label. |
 | 4 | The spelling is far off. Guess or say nothing matched? | Allow 2 wrong letters in words of 7 letters or more, but only when one name is clearly the closest. If it is not clear, show "Did you mean" (up to 3 names). Reason: "zefyrus" (Zephyrus) and "kwillon" (Quillon) are both 2 letters away and should match. Words of 4 to 6 letters allow 1 wrong letter. |
@@ -89,18 +89,22 @@ How decision 4 is built:
 
 ## 7. Design
 
-- Calm, clear and trustworthy, like a tool a CA would use every day. One accent colour, plenty of space, readable type.
+- Calm, clear and trustworthy, like a tool a CA would use every day. One accent colour (teal), plenty of space, readable type. No decorative animations or stock pictures.
 - Do not copy FileSure's logo, and do not present the page as an official FileSure page. State that the companies are made up.
 - **Phone (test at 360px):** one card per company, nothing cut off, no sideways scrolling. Filters behind a button that shows how many are on. Active filters also show as tags under the search box, each with an x to remove it. Input text at least 16px so iPhones do not zoom in. Tap targets at least 44px.
 - **Laptop (test at 1440px):** compact rows that are easy to compare, filters always visible.
 - **Tablet (test at 768px):** rows like the laptop, filters behind the button like the phone.
 - Long names wrap to a second line. Never cut them with "...", because the end of the name can be the only difference.
-- Status is shown in words, never by colour alone.
+- Status is a coloured label with the word inside: green Active, amber Under Liquidation, red Strike Off, grey Amalgamated. This is the one exception to the single accent colour (Susan's decision). Never colour alone.
+- On each result, the name and the state, date and status line are the strongest parts. Capital and old name are lighter.
+- Show the incorporation date once, in full ("7 Nov 2023"), in place of the year. Dates line up on the right, so the years sit under each other.
 - Works fully by keyboard, with visible focus, good contrast, and result counts announced to screen readers.
 - Show capital in Indian format (₹1.42 crore) and dates as "22 Jul 2023".
 - Simple English everywhere. No jargon and no error codes.
 
-**Empty search:** a short line on what can be searched, with 3 examples to tap: a misspelt name, an old name and a company number.
+**First screen:** a light teal top area with a big heading, "Find the right company, even if you type the name wrong", then "Search 600 sample companies by name, old name or company number.", then the search box (icon, short placeholder, soft shadow), then 3 examples to tap: a misspelt name, an old name and a company number. On phone and tablet, Filters appears only after a search, or if a filter is already on.
+
+**After a search:** the heading shrinks to one small line so results start higher.
 
 ## 8. Test searches (write these as automated tests before the search code)
 
