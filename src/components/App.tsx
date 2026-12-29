@@ -1,0 +1,87 @@
+import { useMemo, useRef, useState } from 'react';
+import { companies } from '../data/companies.ts';
+import { applyFilters, countFilters, NO_FILTERS, type Filters } from '../filters/filters.ts';
+import { createSearch } from '../search/search.ts';
+import { usePageState } from '../url/usePageState.ts';
+import { ActiveFilters } from './ActiveFilters.tsx';
+import { FilterFields } from './FilterFields.tsx';
+import { FilterPanel } from './FilterPanel.tsx';
+import { Outcome } from './Outcome.tsx';
+import { SearchBox } from './SearchBox.tsx';
+
+const search = createSearch(companies);
+
+export function App() {
+  const { state, change, changeWhileTyping } = usePageState();
+  const { query, filters } = state;
+  const [panelOpen, setPanelOpen] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const outcome = useMemo(() => search(query), [query]);
+  const { visible, hiddenCount } = applyFilters(outcome.type === 'results' ? outcome.results : [], filters);
+  const filterCount = countFilters(filters);
+
+  /** For buttons that disappear when pressed: moves keyboard and screen reader users to the answer. */
+  function goTo(nextQuery: string, nextFilters: Filters) {
+    change({ query: nextQuery, filters: nextFilters });
+    scrollTo(0, 0);
+    headingRef.current?.focus({ preventScroll: true });
+  }
+  const setFilters = (next: Filters) => change({ query, filters: next });
+
+  return (
+    <div className="page">
+      <header className="title">
+        <h1>Company Search</h1>
+      </header>
+
+      <SearchBox
+        query={query}
+        onType={(typed) => {
+          changeWhileTyping({ query: typed, filters });
+          scrollTo(0, 0);
+        }}
+        onClear={() => change({ query: '', filters })}
+      />
+
+      <div className="small-screen-filters">
+        <button type="button" className="button" onClick={() => setPanelOpen(true)}>
+          {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
+        </button>
+        <ActiveFilters filters={filters} onChange={(next) => goTo(query, next)} />
+      </div>
+      {panelOpen && (
+        <FilterPanel
+          filters={filters}
+          onChange={setFilters}
+          onClose={() => setPanelOpen(false)}
+          closeText={
+            outcome.type === 'results'
+              ? `Show ${visible.length} ${visible.length === 1 ? 'company' : 'companies'}`
+              : 'Done'
+          }
+        />
+      )}
+
+      <div className="columns">
+        <aside className="side-filters" aria-label="Filters">
+          <FilterFields filters={filters} onChange={setFilters} />
+        </aside>
+        <main>
+          <Outcome
+            headingRef={headingRef}
+            query={query}
+            outcome={outcome}
+            visible={visible}
+            hiddenCount={hiddenCount}
+            onSearch={(next) => goTo(next, filters)}
+            onSearchInState={(next, chosen) => goTo(next, { ...filters, states: [chosen] })}
+            onClearFilters={() => goTo(query, NO_FILTERS)}
+          />
+        </main>
+      </div>
+
+      <footer>All {companies.length} companies here are made up. This is a sample project, not an official register.</footer>
+    </div>
+  );
+}
