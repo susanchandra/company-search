@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { STATES } from '../src/data/company.ts';
 import { matchLabel } from '../src/search/matchLabel.ts';
 import { companies, find, names, numbers, search } from './helpers.ts';
 
@@ -170,6 +171,41 @@ describe('spelling mistakes', () => {
       expect(kinds[0]).toBe('nameExact');
       expect(kinds.some((kind) => kind.endsWith('Similar'))).toBe(false);
     }
+  });
+});
+
+describe('a state name in the search', () => {
+  test.each(['yashodeep agro delhi', 'Delhi Yashodeep Agro', 'yashodeep agro, DELHI'])(
+    '"%s" offers Yashodeep Agro in Delhi, and not Devgiri Agro',
+    (query) => {
+      expect(search(query)).toEqual({
+        type: 'noMatch',
+        suggestions: ['Yashodeep Agro'],
+        inState: { name: 'Yashodeep Agro', state: 'Delhi' },
+      });
+    },
+  );
+
+  test('works for all 10 states, including two-word names', () => {
+    for (const state of Object.values(STATES)) {
+      expect(search(`yashodeep agro ${state}`), state).toMatchObject({
+        inState: { name: 'Yashodeep Agro', state },
+      });
+    }
+  });
+
+  test('offers no state button when the rest of the search finds nothing', () => {
+    expect(search('zzqx blorptang delhi')).toEqual({ type: 'noMatch', suggestions: [] });
+    expect(search('zeffirus foods delhi')).toMatchObject({ suggestions: expect.arrayContaining(['Zephyrus Foods']) });
+    expect(search('zeffirus foods delhi')).not.toHaveProperty('inState');
+  });
+
+  test.each(['delhi', 'private limited delhi'])('"%s" alone suggests no company', (query) => {
+    expect(search(query)).toEqual({ type: 'noMatch', suggestions: [] });
+  });
+
+  test('a year gets nothing special', () => {
+    expect(search('yashodeep agro 2015')).toEqual({ type: 'noMatch', suggestions: ['Yashodeep Agro'] });
   });
 });
 

@@ -91,8 +91,10 @@ How decision 4 is built:
 
 - Calm, clear and trustworthy, like a tool a CA would use every day. One accent colour, plenty of space, readable type.
 - Do not copy FileSure's logo, and do not present the page as an official FileSure page. State that the companies are made up.
-- **Phone (test at 360px):** one card per company, nothing cut off, no sideways scrolling. Filters behind a button that shows how many are on. Input text at least 16px so iPhones do not zoom in. Tap targets at least 44px.
+- **Phone (test at 360px):** one card per company, nothing cut off, no sideways scrolling. Filters behind a button that shows how many are on. Active filters also show as tags under the search box, each with an x to remove it. Input text at least 16px so iPhones do not zoom in. Tap targets at least 44px.
 - **Laptop (test at 1440px):** compact rows that are easy to compare, filters always visible.
+- **Tablet (test at 768px):** rows like the laptop, filters behind the button like the phone.
+- Long names wrap to a second line. Never cut them with "...", because the end of the name can be the only difference.
 - Status is shown in words, never by colour alone.
 - Works fully by keyboard, with visible focus, good contrast, and result counts announced to screen readers.
 - Show capital in Indian format (₹1.42 crore) and dates as "22 Jul 2023".
@@ -118,6 +120,8 @@ How decision 4 is built:
 | Full company number with one wrong character | Offered as a close match, not as an exact one |
 | `Yashodeep Agro` with state Kerala | Says the filters are hiding matches and offers to clear them |
 | `zzqx blorptang` | Clear "nothing matched" message with what to try next |
+| `yashodeep agro delhi` | No match, with a "Search Yashodeep Agro in Delhi" button that turns on the normal Delhi filter. Devgiri Agro is not suggested. Works for all 10 states |
+| `yashodeep agro 2015` | No match, with a tip to search by name or number only. Years get nothing special |
 | Empty, or only spaces | The starting screen, not an error |
 | `Private Limited` only | Asks for more of the name instead of listing hundreds |
 | 500 characters | Says the search is too long and asks for just the name or number. The limit is 100 letters and digits. Does not freeze or break the layout |

@@ -1,7 +1,8 @@
 import type { Company } from '../data/company.ts';
-import { isCommon, mainWords, toWords } from './normalise.ts';
+import { isCommon, mainWords, toTitle, toWords } from './normalise.ts';
 import { readQuery, totalMistakes, type ReadWord } from './readQuery.ts';
 import { countMistakes } from './spelling.ts';
+import { findState } from './stateInQuery.ts';
 import { suggest } from './suggest.ts';
 import { MATCH_KINDS, type MatchKind, type SearchOutcome, type SearchResult } from './types.ts';
 
@@ -31,7 +32,7 @@ export function createSearch(companies: Company[]): (query: string) => SearchOut
   const knownMainWords = mainWords(knownWords);
   const suggestions = [...new Set([...knownMainWords, ...allNames.map((name) => name.main)])];
 
-  return (query) => {
+  const search = (query: string): SearchOutcome => {
     if (!query.trim()) return { type: 'empty' };
 
     const typed = toWords(query);
@@ -48,8 +49,15 @@ export function createSearch(companies: Company[]): (query: string) => SearchOut
     const byName = words ? searchNames(words, index) : [];
     if (byName.length > 0) return toOutcome(byName);
 
-    return { type: 'noMatch', suggestions: suggest(mainWords(typed), suggestions) };
+    // State names are never part of a company name, so leave them out of what we suggest.
+    const found = findState(typed);
+    if (found && search(found.rest.join(' ')).type === 'results') {
+      const name = toTitle(found.rest);
+      return { type: 'noMatch', suggestions: [name], inState: { name, state: found.state } };
+    }
+    return { type: 'noMatch', suggestions: suggest(mainWords(found?.rest ?? typed), suggestions) };
   };
+  return search;
 }
 
 function toName(name: string): Name {

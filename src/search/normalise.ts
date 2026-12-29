@@ -16,6 +16,10 @@ export function toWords(text: string): string[] {
 /** Two names with the same key count as the same name. */
 export const nameKey = (name: string): string => toWords(name).join(' ');
 
+/** ["yashodeep", "agro"] becomes "Yashodeep Agro". */
+export const toTitle = (words: string[]): string =>
+  words.map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
+
 export const isCommon = (word: string): boolean => COMMON_WORDS.has(word);
 
 export const mainWords = (words: string[]): string[] => words.filter((word) => !isCommon(word));

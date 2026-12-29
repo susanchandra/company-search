@@ -1,4 +1,4 @@
-import type { Company } from '../data/company.ts';
+import type { Company, State } from '../data/company.ts';
 
 /** Why a company matched, strongest first. Results are listed in this order. */
 export const MATCH_KINDS = [
@@ -30,5 +30,8 @@ export type SearchOutcome =
   /** Far longer than any company name or number. */
   | { type: 'tooLong' }
   | { type: 'results'; results: SearchResult[] }
-  /** Nothing matched. `suggestions` holds up to 3 "Did you mean" names. */
-  | { type: 'noMatch'; suggestions: string[] };
+  /**
+   * Nothing matched. `suggestions` holds up to 3 "Did you mean" names. `inState` is there when
+   * the search would work without its state name, as in "yashodeep agro delhi".
+   */
+  | { type: 'noMatch'; suggestions: string[]; inState?: { name: string; state: State } };

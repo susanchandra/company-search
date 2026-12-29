@@ -1,3 +1,4 @@
+import { toTitle } from './normalise.ts';
 import { countMistakes } from './spelling.ts';
 
 /** 0 is the same word and 1 is nothing alike. Up to this counts as worth suggesting. */
@@ -23,7 +24,7 @@ export function suggest(typedWords: string[], phrases: string[]): string[] {
         a.phrase.localeCompare(b.phrase),
     )
     .slice(0, 3)
-    .map(({ phrase }) => phrase.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()));
+    .map(({ phrase }) => toTitle(phrase.split(' ')));
 }
 
 /** The average, over the typed words, of how far each one is from its closest word in the phrase. */
