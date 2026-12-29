@@ -1,4 +1,5 @@
 import type { Company } from '../data/company.ts';
+import { cleanQuery } from './cleanQuery.ts';
 import { isCommon, mainWords, toTitle, toWords } from './normalise.ts';
 import { readQuery, totalMistakes, type ReadWord } from './readQuery.ts';
 import { countMistakes } from './spelling.ts';
@@ -35,7 +36,7 @@ export function createSearch(companies: Company[]): (query: string) => SearchOut
   const search = (query: string): SearchOutcome => {
     if (!query.trim()) return { type: 'empty' };
 
-    const typed = toWords(query);
+    const typed = cleanQuery(query);
     const letters = typed.join('');
     if (letters.length < 2) return { type: 'needMore' };
     if (letters.length > LONGEST_QUERY) return { type: 'tooLong' };
