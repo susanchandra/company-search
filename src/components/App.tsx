@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { companies } from '../data/companies.ts';
 import { applyFilters, countFilters, NO_FILTERS, type Filters } from '../filters/filters.ts';
 import { indexByName } from '../lookalikes/lookalikes.ts';
@@ -14,9 +14,8 @@ const search = createSearch(companies);
 const sameNames = indexByName(companies);
 
 export function App() {
-  const { state, change, changeWhileTyping } = usePageState();
+  const { state, panelOpen, change, changeWhileTyping, openPanel, closePanel } = usePageState();
   const { query, filters } = state;
-  const [panelOpen, setPanelOpen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const outcome = useMemo(() => search(query), [query]);
@@ -53,7 +52,7 @@ export function App() {
 
       {showFilters && (
         <div className="small-screen-filters width">
-          <button type="button" className="button" onClick={() => setPanelOpen(true)}>
+          <button type="button" className="button" onClick={openPanel}>
             {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
           </button>
           <ActiveFilters filters={filters} onChange={(next) => goTo(query, next)} />
@@ -63,7 +62,7 @@ export function App() {
         <FilterPanel
           filters={filters}
           onChange={setFilters}
-          onClose={() => setPanelOpen(false)}
+          onClose={closePanel}
           closeText={
             outcome.type === 'results'
               ? `Show ${visible.length} ${visible.length === 1 ? 'company' : 'companies'}`
