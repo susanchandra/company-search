@@ -1,7 +1,23 @@
+import { findUnusedWords } from './cleanQuery.ts';
 import type { SearchOutcome, SearchResult } from './types.ts';
 
-/** One line above the results, for a reason that is the same for all of them. */
+/** What to say above the answer about how the search was read. Null if there is nothing to explain. */
 export function noteAbove(outcome: SearchOutcome, query: string): string | null {
+  const notes = [howItMatched(outcome, query), whatWasNotUsed(outcome, query)];
+  return notes.filter(Boolean).join(' ') || null;
+}
+
+function whatWasNotUsed(outcome: SearchOutcome, query: string): string | null {
+  // The other messages already say what to type.
+  if (!['results', 'noMatch', 'needMore'].includes(outcome.type)) return null;
+  const unused = findUnusedWords(query);
+  if (unused.length === 0) return null;
+  const start = unused.length === 1 ? `“${unused[0]}” was not used.` : 'Some words were not used.';
+  return `${start} Please type the whole name in English letters.`;
+}
+
+/** A reason that is the same for all the results. */
+function howItMatched(outcome: SearchOutcome, query: string): string | null {
   if (outcome.type !== 'results') return null;
   if (outcome.corrected) return `Showing results for “${outcome.corrected}”. You typed “${query.trim()}”.`;
   // Number matches are never mixed with other kinds, so the first result speaks for all.

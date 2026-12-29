@@ -243,7 +243,7 @@ describe('empty, vague and bad input', () => {
     expect(search(query)).toEqual({ type: 'empty' });
   });
 
-  test.each(['Private Limited', 'pvt ltd', 'India', 'a', '...', '12'])('"%s" asks for more', (query) => {
+  test.each(['Private Limited', 'pvt ltd', 'India', 'a', '12'])('"%s" asks for more', (query) => {
     expect(search(query)).toEqual({ type: 'needMore' });
   });
 

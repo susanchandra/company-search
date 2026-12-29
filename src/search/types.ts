@@ -25,6 +25,10 @@ export type SearchResult = {
 export type SearchOutcome =
   /** Nothing typed. */
   | { type: 'empty' }
+  /** No letters or digits, for example "!!!". */
+  | { type: 'onlySymbols' }
+  /** Only letters we cannot search for, for example Hindi. */
+  | { type: 'notEnglish' }
   /** Too little to search on, for example only "Private Limited". */
   | { type: 'needMore' }
   /** Far longer than any company name or number. */

@@ -65,6 +65,18 @@ function describe(props: Props): { heading: string; note?: string; body?: ReactN
         ),
       };
 
+    case 'onlySymbols':
+      return {
+        heading: 'Type a name or number',
+        note: 'Symbols alone cannot be searched. Type a company name, an old name or a company number.',
+      };
+
+    case 'notEnglish':
+      return {
+        heading: 'Please type the name in English letters',
+        note: 'All the company names here are in English letters, for example “Yashodeep Agro”.',
+      };
+
     case 'needMore':
       return {
         heading: 'Type a little more',
