@@ -1,0 +1,17 @@
+{
+  "name": "company-search",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "data": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-data.ts",
+    "typecheck": "npm run data && tsc --noEmit",
+    "test": "npm run data && vitest run",
+    "spelling-report": "npm run data && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/spelling-report.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

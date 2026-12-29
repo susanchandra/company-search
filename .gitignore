@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# made from data/companies.csv by scripts/build-data.ts
+src/data/companies.json
