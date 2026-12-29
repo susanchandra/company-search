@@ -1,6 +1,8 @@
-import type { Company, Status } from '../data/company.ts';
+import type { Status } from '../data/company.ts';
 import { formatCapital, formatDate } from '../format/format.ts';
 import type { CompareField, NameGroup } from '../lookalikes/lookalikes.ts';
+import { oldNameLabel } from '../search/explain.ts';
+import type { SearchResult } from '../search/types.ts';
 
 const STATUS_COLOURS: Record<Status, string> = {
   Active: 'label-green',
@@ -9,13 +11,14 @@ const STATUS_COLOURS: Record<Status, string> = {
   Amalgamated: 'label-grey',
 };
 
+export type SeeAll = NonNullable<NameGroup['seeAll']>;
+
 type Props = {
   groups: NameGroup[];
-  /** Why a company matched, by company number, for those that need it. */
-  labels: Map<string, string>;
+  onSeeAll: (seeAll: SeeAll) => void;
 };
 
-export function ResultList({ groups, labels }: Props) {
+export function ResultList({ groups, onSeeAll }: Props) {
   return (
     <div className="results">
       <div className="company column-names" aria-hidden="true">
@@ -25,12 +28,21 @@ export function ResultList({ groups, labels }: Props) {
         <span className="status">Status</span>
         <span className="capital">Paid-up capital</span>
       </div>
-      {groups.map(({ key, warning, compare, shown }) => (
+      {groups.map(({ key, warning, compare, shown, seeAll }) => (
         <section key={key} className={warning ? 'same-name' : undefined}>
-          {warning && <p className="warning">{warning}</p>}
+          {warning && (
+            <div className="warning">
+              <p>{warning}</p>
+              {seeAll && (
+                <button type="button" className="button" onClick={() => onSeeAll(seeAll)}>
+                  {seeAll.clearsFilters ? `Clear filters and see all ${seeAll.total}` : `See all ${seeAll.total}`}
+                </button>
+              )}
+            </div>
+          )}
           <ul>
-            {shown.map(({ company }) => (
-              <CompanyRow key={company.number} company={company} compare={compare} label={labels.get(company.number)} />
+            {shown.map((result) => (
+              <CompanyRow key={result.company.number} result={result} compare={compare} />
             ))}
           </ul>
         </section>
@@ -39,11 +51,10 @@ export function ResultList({ groups, labels }: Props) {
   );
 }
 
-type RowProps = { company: Company; compare: CompareField[]; label: string | undefined };
-
-function CompanyRow({ company, compare, label }: RowProps) {
+function CompanyRow({ result, compare }: { result: SearchResult; compare: CompareField[] }) {
+  const { company } = result;
+  const label = oldNameLabel(result);
   const mark = (field: CompareField) => (compare.includes(field) ? 'differs' : undefined);
-  const labelIsOldName = label !== undefined && label !== 'Current name';
   return (
     <li className="company">
       <h3 className="name">{company.name}</h3>
@@ -60,7 +71,7 @@ function CompanyRow({ company, compare, label }: RowProps) {
       </span>
       <span className="number"><Hidden>Company number: </Hidden>{company.number}</span>
       <span className="capital"><span className="field-name">Paid-up capital </span>{formatCapital(company.capital)}</span>
-      {company.oldName && !labelIsOldName && <span className="old-name">Old name: {company.oldName}</span>}
+      {company.oldName && !label && <span className="old-name">Old name: {company.oldName}</span>}
     </li>
   );
 }

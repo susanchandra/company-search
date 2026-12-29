@@ -1,18 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { cardLabels, noteAbove } from '../src/search/explain.ts';
+import { noteAbove, oldNameLabel } from '../src/search/explain.ts';
 import { find, search } from './helpers.ts';
 
 const note = (query: string) => noteAbove(search(query), query);
 
 /** [company name, label] for each result that has a label. */
-const labelled = (query: string) => {
-  const results = find(query);
-  const labels = cardLabels(results);
-  return results.flatMap(({ company }) => {
-    const label = labels.get(company.number);
-    return label ? [[company.name, label]] : [];
+const labelled = (query: string) =>
+  find(query).flatMap((result) => {
+    const label = oldNameLabel(result);
+    return label ? [[result.company.name, label]] : [];
   });
-};
 
 describe('one line above the results', () => {
   test.each([
@@ -38,9 +35,8 @@ describe('one line above the results', () => {
 });
 
 describe('labels on results', () => {
-  test('"Westbrooke Healthcare": the current name and the old name are told apart', () => {
+  test('"Westbrooke Healthcare": only the old name is labelled', () => {
     expect(labelled('Westbrooke Healthcare')).toEqual([
-      ['Westbrooke Healthcare Private Limited', 'Current name'],
       ['Aarohan Logistics Private Limited', 'Old name: Westbrooke Healthcare Private Limited'],
     ]);
   });
@@ -52,7 +48,7 @@ describe('labels on results', () => {
   });
 
   test.each(['Yashodeep Agro', 'vasundhara steel', 'Bluepeak Trading', '1997'])(
-    '"%s": no labels, because they would all say the same',
+    '"%s": no labels',
     (query) => {
       expect(labelled(query)).toEqual([]);
     },
@@ -63,6 +59,6 @@ describe('labels on results', () => {
     expect(labels.filter((label) => label.startsWith('Old name: Everline')).length).toBe(
       find('everyliny').filter((r) => r.kind === 'oldNameSimilar').length,
     );
-    expect(labels.every((label) => label === 'Current name' || label.startsWith('Old name: '))).toBe(true);
+    expect(labels.every((label) => label.startsWith('Old name: '))).toBe(true);
   });
 });

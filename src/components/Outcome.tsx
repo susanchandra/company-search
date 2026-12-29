@@ -1,9 +1,10 @@
 import type { ReactNode, Ref } from 'react';
-import type { State } from '../data/company.ts';
+import type { Company, State } from '../data/company.ts';
+import type { Filters } from '../filters/filters.ts';
 import { groupByName } from '../lookalikes/lookalikes.ts';
-import { cardLabels, noteAbove } from '../search/explain.ts';
+import { noteAbove } from '../search/explain.ts';
 import type { SearchOutcome, SearchResult } from '../search/types.ts';
-import { ResultList } from './ResultList.tsx';
+import { ResultList, type SeeAll } from './ResultList.tsx';
 
 const EXAMPLES = [
   { what: 'A misspelt name', query: 'vasundhara steel' },
@@ -15,12 +16,15 @@ type Props = {
   headingRef: Ref<HTMLHeadingElement>;
   query: string;
   outcome: SearchOutcome;
+  filters: Filters;
+  sameNames: Map<string, Company[]>;
   /** The results left after filtering. */
   visible: SearchResult[];
   hiddenCount: number;
   onSearch: (query: string) => void;
   onSearchInState: (query: string, state: State) => void;
   onClearFilters: () => void;
+  onSeeAll: (seeAll: SeeAll) => void;
 };
 
 /** Everything under the search box: the starting screen, the results, or what to do next. */
@@ -108,10 +112,11 @@ function describe(props: Props): { heading: string; note?: string; body?: ReactN
   }
 }
 
-function describeResults({ visible, hiddenCount, onClearFilters }: Props, results: SearchResult[]) {
+function describeResults(props: Props, results: SearchResult[]) {
+  const { visible, hiddenCount, filters, sameNames, onClearFilters, onSeeAll } = props;
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const list = visible.length > 0 && (
-    <ResultList groups={groupByName(results, visible)} labels={cardLabels(results)} />
+    <ResultList groups={groupByName(results, filters, sameNames)} onSeeAll={onSeeAll} />
   );
   if (hiddenCount === 0) return { heading: `${count(visible.length, 'company', 'companies')} found`, body: list };
 

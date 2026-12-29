@@ -24,10 +24,9 @@ Build one web page that finds the right company in a list of 600 made-up compani
 
 ### Two additions, and no more
 
-- **Look-alike warning.** When several results share a name, say so above them, for example "4 companies share this name. Compare the state and date." Name and highlight only the details (state, status, date) that really differ in that group. If state and year are the same, say "full date". If filters hide some of them, say so: "4 companies share this name, 3 are hidden by your filters." Then compare only the ones still showing.
+- **Look-alike warning.** When several results share a name, say so above them, for example "4 companies share this name. Compare the state and date." Name and highlight only the details (state, status, date) that really differ in that group. If state and year are the same, say "full date". If filters hide some of them, say so: "4 companies share this name, 3 are hidden by your filters." Then compare only the ones still showing. When a search by old name or number finds a company whose current name others share, say "1 other company has this name" with a button to see them all, and say if filters hide any.
 - **"Why this matched".** Only where it helps:
   - Old-name matches always get a label: "Old name: Westbrooke Healthcare Private Limited".
-  - "Current name" shows only when the same name is also another result's old name.
   - A reason that is the same for every result is said once, above the results: "Showing results for “Everline”. You typed “everyliny”.".
 
 ### Not building
@@ -73,7 +72,7 @@ How decision 4 is built:
 ## 5. How search should work
 
 - **Normalise** both the query and the names: lower case, no punctuation, extra spaces removed, "Pvt" = "Private", "Ltd" = "Limited", "(India)" = "India".
-- "Private", "Limited" and "India" should count for little in matching, but still separate results that are otherwise equal.
+- "Private", "Limited" and "India" should count for little in matching, but still separate results that are otherwise equal. If "India" is not typed, names without it come first. If it is typed, names with it come first.
 - **Order of strength:** exact company number, exact name, exact old name, name starts with the query, all words present, similar spelling.
 - An exact match must never appear below a fuzzy one.
 - Accept words in a different order, missing spaces ("yashodeepagro") and extra spaces ("blue peak").
@@ -115,9 +114,11 @@ How decision 4 is built:
 |---|---|
 | `vasundhara steel` | The 4 Vasundhra Steels companies come first |
 | `Yashodeep Agro Private Limited` | 4 exact matches first, with the look-alike warning, in this order (decision 2): Delhi 2015, Rajasthan 2000, Rajasthan 1997, Delhi 1985. Yashodeep Agro Limited is not counted among the 4 |
+| `Yashodeep Agro` | Names without India first, then names with India |
+| `Everline Foods`, `100411` | "1 other company has this name", with a button to see both |
 | `yashodeepagro` | Finds the Yashodeep Agro companies |
 | `agro yashodeep` | Same |
-| `Westbrooke Healthcare` | U84481UP1999PTC159184 by current name and U19826UP2022PTC129318 by old name, labelled "Current name" and "Old name: ..." |
+| `Westbrooke Healthcare` | U84481UP1999PTC159184 by current name and U19826UP2022PTC129318 by old name, the second labelled "Old name: ..." |
 | `everyliny` | One line: Showing results for “Everline”. You typed “everyliny”. "Similar spelling" is not repeated on the cards |
 | `Everline Foods` | U91543WB1991PTC100411 (Quillon Agro India) by old name |
 | `Everline Foods Private Limited` | Same, although the file says "Pvt Ltd" |

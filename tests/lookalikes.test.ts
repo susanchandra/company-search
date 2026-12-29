@@ -1,13 +1,12 @@
 import { expect, test } from 'vitest';
 import type { Filters } from '../src/filters/filters.ts';
-import { applyFilters, NO_FILTERS } from '../src/filters/filters.ts';
-import { groupByName } from '../src/lookalikes/lookalikes.ts';
+import { NO_FILTERS } from '../src/filters/filters.ts';
+import { groupByName, indexByName } from '../src/lookalikes/lookalikes.ts';
+import { nameKey } from '../src/search/normalise.ts';
 import { companies, find } from './helpers.ts';
 
-const groupsFor = (query: string, filters: Filters = NO_FILTERS) => {
-  const results = find(query);
-  return groupByName(results, applyFilters(results, filters).visible);
-};
+const sameNames = indexByName(companies);
+const groupsFor = (query: string, filters: Filters = NO_FILTERS) => groupByName(find(query), filters, sameNames);
 const sharedGroups = (query: string, filters?: Filters) =>
   groupsFor(query, filters).filter((group) => group.warning !== null);
 
@@ -66,7 +65,53 @@ test('companies that share a name are always shown together, once, and none are 
 
 test('"(India)" and "India" count as the same name, and every shared name has something to compare', () => {
   const all = companies.map((company) => ({ company, kind: 'nameExact' as const }));
-  const shared = groupByName(all, all).filter((group) => group.warning !== null);
+  const shared = groupByName(all, NO_FILTERS, sameNames).filter((group) => group.warning !== null);
   expect(shared.flatMap((group) => group.shown)).toHaveLength(321);
   expect(shared.every((group) => group.compare.length > 0)).toBe(true);
+});
+
+// "Everline Foods" and "100411" both find one Quillon Agro India Private Limited, in West Bengal and Active.
+// The other company with that name does not match the search.
+test.each(['Everline Foods', '100411', 'U91543WB1991PTC100411'])(
+  '"%s": says that 1 other company has this name, and offers to show both',
+  (query) => {
+    const [group] = groupsFor(query);
+    expect(group!.shown).toHaveLength(1);
+    expect(group!.warning).toBe('1 other company has this name.');
+    expect(group!.seeAll).toEqual({ name: 'Quillon Agro India Private Limited', total: 2, clearsFilters: false });
+    expect(find(group!.seeAll!.name).slice(0, 2).map((r) => r.kind)).toEqual(['nameExact', 'nameExact']);
+  },
+);
+
+test('says when the other company is hidden by filters, and that showing it clears them', () => {
+  const other = sameNames.get('quillon agro india private limited')!.find((c) => !c.number.endsWith('100411'))!;
+  expect(other.state).not.toBe('West Bengal');
+  const [group] = groupsFor('Everline Foods', { states: ['West Bengal'], statuses: [] });
+  expect(group!.warning).toBe('1 other company has this name, hidden by your filters.');
+  expect(group!.seeAll!.clearsFilters).toBe(true);
+});
+
+test('for every company, a search by its number or old name accounts for everyone with its name', () => {
+  for (const company of companies) {
+    const total = sameNames.get(nameKey(company.name))!.length;
+    for (const query of company.oldName ? [company.number, company.oldName] : [company.number]) {
+      const group = groupsFor(query).find((g) => g.shown.some((r) => r.company === company))!;
+      expect(group.warning === null, query).toBe(total === 1);
+      expect(group.seeAll?.total ?? group.shown.length, query).toBe(total);
+    }
+  }
+});
+
+test('a name search already shows them all, so there is no button', () => {
+  expect(groupsFor('Yashodeep Agro').every((group) => group.seeAll === null)).toBe(true);
+});
+
+test('some matching, some not: counts both', () => {
+  const [a, b, c] = sameNames.get('yashodeep agro private limited')!;
+  const results = [a!, b!].map((company) => ({ company, kind: 'numberPart' as const }));
+  const [group] = groupByName(results, NO_FILTERS, sameNames);
+  expect(group!.warning).toMatch(/^2 companies here share this name\. Compare the .+\. 2 other companies have this name\.$/);
+  const [filtered] = groupByName(results, { states: [a!.state], statuses: [] }, sameNames);
+  expect(filtered!.warning).toMatch(/ other companies have this name, \d (is|are) hidden by your filters\.$|, all hidden by your filters\.$/);
+  expect(c).toBeDefined();
 });

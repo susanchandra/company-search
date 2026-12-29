@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { companies } from '../data/companies.ts';
 import { applyFilters, countFilters, NO_FILTERS, type Filters } from '../filters/filters.ts';
+import { indexByName } from '../lookalikes/lookalikes.ts';
 import { createSearch } from '../search/search.ts';
 import { usePageState } from '../url/usePageState.ts';
 import { ActiveFilters } from './ActiveFilters.tsx';
@@ -10,6 +11,7 @@ import { Outcome } from './Outcome.tsx';
 import { SearchBox } from './SearchBox.tsx';
 
 const search = createSearch(companies);
+const sameNames = indexByName(companies);
 
 export function App() {
   const { state, change, changeWhileTyping } = usePageState();
@@ -81,11 +83,14 @@ export function App() {
             headingRef={headingRef}
             query={query}
             outcome={outcome}
+            filters={filters}
+            sameNames={sameNames}
             visible={visible}
             hiddenCount={hiddenCount}
             onSearch={(next) => goTo(next, filters)}
             onSearchInState={(next, chosen) => goTo(next, { ...filters, states: [chosen] })}
             onClearFilters={() => goTo(query, NO_FILTERS)}
+            onSeeAll={({ name, clearsFilters }) => goTo(name, clearsFilters ? NO_FILTERS : filters)}
           />
         </main>
       </div>
