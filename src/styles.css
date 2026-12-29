@@ -348,3 +348,10 @@ legend { padding: 0; font-weight: 600; }
   .capital { text-align: right; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .capital .field-name { display: none; }
 }
+
+/* ---- Windows high-contrast mode: background colours are removed, so use lines ---- */
+
+@media (forced-colors: active) {
+  .differs { outline: 2px solid; outline-offset: 2px; }
+  .warning { outline: 1px solid; }
+}

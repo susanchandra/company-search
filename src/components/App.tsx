@@ -51,12 +51,12 @@ export function App() {
       </header>
 
       {showFilters && (
-        <div className="small-screen-filters width">
+        <section className="small-screen-filters width" aria-label="Filters">
           <button type="button" className="button" onClick={openPanel}>
             {filterCount > 0 ? `Filters (${filterCount})` : 'Filters'}
           </button>
           <ActiveFilters filters={filters} onChange={(next) => goTo(query, next)} />
-        </div>
+        </section>
       )}
       {panelOpen && (
         <FilterPanel
