@@ -4,7 +4,7 @@ import { readLink, writeLink, type PageState } from './pageState.ts';
 const TYPING_PAUSE_MS = 600;
 
 /** A note the browser keeps with each step of the Back button. */
-type Step = { panel?: 'open' | 'used' } | null;
+type Step = { panel?: 'open' | 'used'; typing?: true } | null;
 const step = (): Step => history.state;
 
 const linkTo = (state: PageState) => writeLink(state) || location.pathname;
@@ -13,8 +13,8 @@ const updateStep = (next: Step, state: PageState) => history.replaceState(next, 
 
 /**
  * Holds the search, the filters and whether the filter panel is open, and keeps the link the
- * same as the page. `change` saves at once. `changeWhileTyping` waits for a pause, so the Back
- * button goes back one search and not one letter.
+ * same as the page. `change` adds a step for the Back button. `changeWhileTyping` adds one at
+ * the first letter and then only updates it, so one Back undoes all the typing.
  */
 export function usePageState() {
   const [state, setState] = useState(() => readLink(location.search));
@@ -33,10 +33,11 @@ export function usePageState() {
     setPanelOpen(open);
   }
 
-  function save() {
+  const isSaved = () => writeLink(latest.current.state) === writeLink(readLink(location.search));
+
+  function saveTyping() {
     clearTimeout(timer.current);
-    const { state } = latest.current;
-    if (writeLink(state) !== writeLink(readLink(location.search))) addStep(null, state);
+    if (step()?.typing && !isSaved()) updateStep(step(), latest.current.state);
   }
 
   useEffect(() => {
@@ -56,10 +57,13 @@ export function usePageState() {
     state,
     panelOpen,
     change(next: PageState) {
-      save(); // Keeps a search that was still waiting for a pause.
+      saveTyping();
       show(next);
       const { panel } = step() ?? {};
-      if (!panel) return save();
+      if (!panel) {
+        if (!isSaved()) addStep(null, next);
+        return;
+      }
       // The first filter chosen in the panel gets its own step under the open panel, so that
       // Back closes the panel, and Back again undoes the filters.
       if (panel === 'open') {
@@ -71,12 +75,14 @@ export function usePageState() {
     },
     changeWhileTyping(next: PageState) {
       show(next);
+      if (!step()?.typing) return addStep({ typing: true }, next);
+      // Browsers limit how often the link can change, so wait for a pause.
       clearTimeout(timer.current);
-      timer.current = window.setTimeout(save, TYPING_PAUSE_MS);
+      timer.current = window.setTimeout(saveTyping, TYPING_PAUSE_MS);
     },
     /** The open panel is a step of its own, so the Back button closes it. */
     openPanel() {
-      save();
+      saveTyping();
       addStep({ panel: 'open' }, latest.current.state);
       showPanel(true);
     },
