@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "npm run data && tsc --noEmit",
     "test": "npm run data && vitest run",
+    "test:browser": "npm run build && vitest run --config vitest.browser.config.ts",
     "spelling-report": "npm run data && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/spelling-report.ts"
   },
   "devDependencies": {
@@ -17,6 +18,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
