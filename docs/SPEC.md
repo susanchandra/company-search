@@ -24,8 +24,11 @@ Build one web page that finds the right company in a list of 600 made-up compani
 
 ### Two additions, and no more
 
-- **Look-alike warning.** When several results share a name, say so above them, for example "4 companies share this name. Check the state, year and company number before you choose." Name the fields that really differ: if state and year are the same, point to the status and full date. Highlight only the fields that differ within that group.
-- **"Why this matched" label.** For example "Exact name", "Current name", "Old name: Westbrooke Healthcare Private Limited", "Similar spelling", "Company number".
+- **Look-alike warning.** When several results share a name, say so above them, for example "4 companies share this name. Compare the state and date." Name and highlight only the details (state, status, date) that really differ in that group. If state and year are the same, say "full date". If filters hide some of them, say so: "4 companies share this name, 3 are hidden by your filters." Then compare only the ones still showing.
+- **"Why this matched".** Only where it helps:
+  - Old-name matches always get a label: "Old name: Westbrooke Healthcare Private Limited".
+  - "Current name" shows only when the same name is also another result's old name.
+  - A reason that is the same for every result is said once, above the results: "Showing results for “Everline”. You typed “everyliny”.".
 
 ### Not building
 
@@ -92,7 +95,7 @@ How decision 4 is built:
 - Calm, clear and trustworthy, like a tool a CA would use every day. One accent colour (teal), plenty of space, readable type. No decorative animations or stock pictures.
 - Do not copy FileSure's logo, and do not present the page as an official FileSure page. State that the companies are made up.
 - **Phone (test at 360px):** one card per company, nothing cut off, no sideways scrolling. Filters behind a button that shows how many are on. Active filters also show as tags under the search box, each with an x to remove it. Input text at least 16px so iPhones do not zoom in. Tap targets at least 44px.
-- **Laptop (test at 1440px):** compact rows that are easy to compare, filters always visible.
+- **Laptop (test at 1440px):** compact rows that are easy to compare, filters always visible after a search.
 - **Tablet (test at 768px):** rows like the laptop, filters behind the button like the phone.
 - Long names wrap to a second line. Never cut them with "...", because the end of the name can be the only difference.
 - Status is a coloured label with the word inside: green Active, amber Under Liquidation, red Strike Off, grey Amalgamated. This is the one exception to the single accent colour (Susan's decision). Never colour alone.
@@ -102,7 +105,7 @@ How decision 4 is built:
 - Show capital in Indian format (₹1.42 crore) and dates as "22 Jul 2023".
 - Simple English everywhere. No jargon and no error codes.
 
-**First screen:** a light teal top area with a big heading, "Find the right company, even if you type the name wrong", then "Search 600 sample companies by name, old name or company number.", then the search box (icon, short placeholder, soft shadow), then 3 examples to tap: a misspelt name, an old name and a company number. On phone and tablet, Filters appears only after a search, or if a filter is already on.
+**First screen:** a light teal top area with a big heading, "Find the right company, even if you type the name wrong", then "Search 600 sample companies by name, old name or company number.", then the search box (icon, short placeholder, soft shadow), then 3 examples to tap: a misspelt name, an old name and a company number. Filters appear only after a search, or if a filter is already on, because they do nothing before a search. The examples use the full width.
 
 **After a search:** the heading shrinks to one small line so results start higher.
 
@@ -115,6 +118,7 @@ How decision 4 is built:
 | `yashodeepagro` | Finds the Yashodeep Agro companies |
 | `agro yashodeep` | Same |
 | `Westbrooke Healthcare` | U84481UP1999PTC159184 by current name and U19826UP2022PTC129318 by old name, labelled "Current name" and "Old name: ..." |
+| `everyliny` | One line: Showing results for “Everline”. You typed “everyliny”. "Similar spelling" is not repeated on the cards |
 | `Everline Foods` | U91543WB1991PTC100411 (Quillon Agro India) by old name |
 | `Everline Foods Private Limited` | Same, although the file says "Pvt Ltd" |
 | `Bluepeak Trading` | Both West Bengal companies show, 1993 and 2000, and can be told apart |
@@ -130,9 +134,9 @@ How decision 4 is built:
 | `Private Limited` only | Asks for more of the name instead of listing hundreds |
 | 500 characters | Says the search is too long and asks for just the name or number. The limit is 100 letters and digits. Does not freeze or break the layout |
 | `<script>alert(1)</script>` | Shown as plain text, nothing runs |
-| `zefyrus`, `kwillon` | Find the Zephyrus and Quillon companies, labelled "Similar spelling" |
+| `zefyrus`, `kwillon` | Find the Zephyrus and Quillon companies, with one line saying what was corrected |
 | `blue peak`, `lotus field`, `west brooke` | Find the Bluepeak, Lotusfield and Westbrooke companies |
-| `Everline Agro Private Limited` | The warning points to the status and the full date, because both companies are in Gujarat and from 1987 |
+| `Everline Agro Private Limited` | The warning says to compare the status and full date, because both companies are in Gujarat and from 1987 |
 
 Also generate one-letter mistakes (missing, extra, wrong, swapped) for every distinct company name and report how often a company with the right name lands in the top 5. Report the real number, including the failures.
 
