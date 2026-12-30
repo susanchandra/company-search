@@ -106,7 +106,7 @@ How decision 4 is built:
 - Show capital in Indian format (₹1.42 crore) and dates as "22 Jul 2023".
 - Simple English everywhere. No jargon and no error codes.
 
-**First screen:** a light teal top area with a big heading, "Find the right company, even if you type the name wrong", then "Search 600 sample companies by name, old name or company number.", then the search box (icon, short placeholder, soft shadow), then 3 examples to tap: a misspelt name, an old name and a company number. Filters appear only after a search, or if a filter is already on, because they do nothing before a search. The examples use the full width.
+**First screen:** a light teal top area with a big heading, "Find the right company, even if you type the name wrong", then "Search 600 sample companies by name, old name or company number.", then the search box (icon, short placeholder, soft shadow), then 4 examples to tap: a misspelt name, an old name, a company number and a name shared by 4 companies. Filters appear only after a search, or if a filter is already on, because they do nothing before a search. The examples use the full width.
 
 **After a search:** the heading shrinks to one small line so results start higher.
 
