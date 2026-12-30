@@ -33,3 +33,11 @@ test('once loaded, the loading text is gone and there is one heading', async () 
   expect(await page.innerText('body')).not.toContain('Loading');
   expect(await page.locator('h1').allTextContents()).toEqual([HEADING]);
 });
+
+test('tools that do not run JavaScript read no error, only that JavaScript is needed', async () => {
+  const page = await open();
+  const html = await (await page.request.get(HOME)).text();
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '');
+  expect(text).not.toContain('could not load');
+  expect(text).toContain('This page needs JavaScript');
+});

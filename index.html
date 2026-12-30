@@ -13,9 +13,12 @@
     <link rel="apple-touch-icon" href="./icon-iphone.png" />
     <title>Company Search: find the right company</title>
     <script>
-      // If the code of the page cannot be downloaded, styles.css shows .load-failed.
+      // Runs only if the code of the page cannot be downloaded.
       addEventListener('error', ({ target }) => {
-        if (target instanceof HTMLScriptElement) document.documentElement.classList.add('failed');
+        const note = document.querySelector('.loading');
+        if (!note || !(target instanceof HTMLScriptElement)) return;
+        note.setAttribute('role', 'alert');
+        note.textContent = 'The search could not load. Check your internet, then reload the page.';
       }, true);
     </script>
   </head>
@@ -26,7 +29,6 @@
         <div class="width">
           <h1>Find the right company, even if you type the name wrong</h1>
           <p class="loading">Loading the companies…</p>
-          <p class="load-failed" role="alert">The search could not load. Check your internet, then reload the page.</p>
           <noscript>
             <style>.loading { display: none; }</style>
             <p>This page needs JavaScript. Turn it on in your browser, then reload the page.</p>
