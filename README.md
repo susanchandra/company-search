@@ -38,7 +38,7 @@ npm run dev
 | `npm test` | Tests for the data, search, filters and warnings |
 | `npm run test:browser` | Tests in a real browser. Needs Microsoft Edge |
 | `npm run build` | Checks the types and builds the page into `dist` |
-| `npm run spelling-report` | Tries every one-letter mistake in every name |
+| `npm run spelling-report` | Makes one-letter mistakes in every name and counts how often the right name is still found |
 
 ## One search, from typing to result
 
@@ -69,7 +69,7 @@ Logins, a chatbot, charts, a database, a page for each company, bulk upload and 
 
 ## Known limits, with real numbers
 
-The spelling report tries every missing, extra, wrong or swapped letter:
+The spelling report makes one-letter mistakes in every name. It tries every missing letter and every swap of two neighbouring letters. For wrong and extra letters, it tries one random letter at each position, not all 26. The random letters are the same on every run.
 
 | Typed | Right name in the top 5 | Failed | Showed only wrong companies |
 |---|---|---|---|
