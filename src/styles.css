@@ -212,16 +212,8 @@ legend { padding: 0; font-weight: 600; }
 
 .results { margin-top: 0.75rem; container-type: inline-size; }
 .company {
-  display: grid;
-  grid-template-columns: 6.25rem 5.625rem minmax(0, 1fr);
-  grid-template-areas:
-    'name name name'
-    'why why why'
-    'state date status'
-    'number number number'
-    'capital capital capital'
-    'old old old';
-  column-gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
   padding: 0.75rem;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -252,11 +244,14 @@ legend { padding: 0; font-weight: 600; }
 /* Long names wrap. The end of a name can be the only difference, so never cut it. */
 .name { grid-area: name; font-size: 1.125rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .why { grid-area: why; font-size: 0.875rem; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
-.state { grid-area: state; }
+/* On a phone, what does not fit beside the date moves to the next line. "ch" is the width of a
+   digit, so the space for the state and date grows with the phone's own font. */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; margin: 0.5rem 0; }
+.state { grid-area: state; min-width: 11.25ch; }
 /* Lined up on the right, so the years sit under each other. */
-.date { grid-area: date; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.date { grid-area: date; min-width: 10.5ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .status { grid-area: status; }
-.state, .date, .status { margin: 0.5rem 0; font-size: 0.9375rem; font-weight: 600; }
+.state, .date, .status { font-size: 0.9375rem; font-weight: 600; }
 .number { grid-area: number; font-size: 0.9375rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .capital { grid-area: capital; }
 .old-name { grid-area: old; overflow-wrap: anywhere; }
@@ -270,27 +265,14 @@ legend { padding: 0; font-weight: 600; }
 
 /* Narrow phones: slightly smaller, so "Under Liquidation" stays on the same line. */
 @media (max-width: 24.3125rem) {
-  .company { grid-template-columns: 5.75rem 5.125rem minmax(0, 1fr); }
   .state, .date { font-size: 0.875rem; }
   .label { padding-inline: 0.375rem; font-size: 0.75rem; }
 }
 
-/* Very small phones, or large text: no room for the status beside the date. */
-@container (max-width: 20.4em) {
-  .company {
-    grid-template-columns: 6.25rem 5.375rem;
-    grid-template-areas: 'name name' 'why why' 'state date' 'status status' 'number number' 'capital capital' 'old old';
-  }
-  .status { margin-top: 0; }
-}
-
 /* Very large text: one detail on each line. */
 @container (max-width: 15em) {
-  .company {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'name' 'why' 'state' 'date' 'status' 'number' 'capital' 'old';
-  }
-  .date { margin-top: 0; text-align: left; }
+  .facts > * { width: 100%; }
+  .date { text-align: left; }
 }
 
 /* ---- Tablet: rows ---- */
@@ -301,8 +283,10 @@ legend { padding: 0; font-weight: 600; }
   .top-small { padding: 0.5rem 0 0.75rem; }
   .top:not(.top-small) ~ .columns { padding-top: 2.25rem; }
 
+  .facts { display: contents; }
   .company {
-    grid-template-columns: minmax(0, 1fr) 7rem 6.5rem 9rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13.5ch 12.5ch 18ch;
     grid-template-areas:
       'name state date status'
       'why . . .'
@@ -324,7 +308,6 @@ legend { padding: 0; font-weight: 600; }
   .results ul { gap: 0; margin-top: 0; }
   .warning { border-radius: 0.5rem 0.5rem 0 0; }
   .name { font-size: 1.0625rem; }
-  .state, .date, .status { margin: 0; }
 }
 
 /* ---- Laptop: filters at the side ---- */
@@ -349,7 +332,7 @@ legend { padding: 0; font-weight: 600; }
   .check { min-height: 2rem; }
 
   .company {
-    grid-template-columns: minmax(0, 1fr) 8rem 6.5rem 9.5rem 7.5rem;
+    grid-template-columns: minmax(0, 1fr) 14.5ch 12.5ch 18ch 14ch;
     grid-template-areas:
       'name state date status capital'
       'why . . . .'

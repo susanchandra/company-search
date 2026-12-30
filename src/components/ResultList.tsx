@@ -59,14 +59,16 @@ function CompanyRow({ result, compare }: { result: SearchResult; compare: Compar
     <li className="company">
       <h3 className="name">{company.name}</h3>
       {label && <span className="why">{label}</span>}
-      <span className="state"><Hidden>State: </Hidden><span className={mark('state')}>{company.state}</span></span>
-      <span className="date">
-        <Hidden>Incorporated: </Hidden><span className={mark('date')}>{formatDate(company.incorporated)}</span>
-      </span>
-      <span className="status">
-        <Hidden>Status: </Hidden>
-        <span className={mark('status')}>
-          <span className={`label ${STATUS_COLOURS[company.status]}`}>{company.status}</span>
+      <span className="facts">
+        <span className="state"><Hidden>State: </Hidden><span className={mark('state')}>{company.state}</span></span>
+        <span className="date">
+          <Hidden>Incorporated: </Hidden><span className={mark('date')}>{formatDate(company.incorporated)}</span>
+        </span>
+        <span className="status">
+          <Hidden>Status: </Hidden>
+          <span className={mark('status')}>
+            <span className={`label ${STATUS_COLOURS[company.status]}`}>{company.status}</span>
+          </span>
         </span>
       </span>
       <span className="number"><Hidden>Company number: </Hidden>{company.number}</span>
