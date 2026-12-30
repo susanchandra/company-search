@@ -1,8 +1,8 @@
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
 import { afterAll, beforeAll } from 'vitest';
-import { PORT } from './port.ts';
+import { FOLDER, PORT } from './port.ts';
 
-export const HOME = `http://localhost:${PORT}/`;
+export const HOME = `http://localhost:${PORT}${FOLDER}`;
 export const PHONE: BrowserContextOptions = { viewport: { width: 360, height: 740 }, hasTouch: true };
 
 let browser: Browser;

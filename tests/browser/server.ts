@@ -1,8 +1,8 @@
 import { preview } from 'vite';
-import { PORT } from './port.ts';
+import { FOLDER, PORT } from './port.ts';
 
-/** Serves the built page while the browser tests run. */
+/** Serves the built page in /company-search/, the same folder as on GitHub Pages. */
 export default async function setup() {
-  const server = await preview({ preview: { port: PORT, strictPort: true } });
+  const server = await preview({ base: FOLDER, preview: { port: PORT, strictPort: true } });
   return () => server.close();
 }
