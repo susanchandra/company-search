@@ -1,7 +1,7 @@
 # Company Search: project spec
 
 > Drafted with Claude from the FileSure take-home brief and an analysis of `companies.csv`.
-> The planning chat is in `ai-chats/`. Product decisions in section 4 are Susan's.
+> The planning chat is in `ai-chats/`. For the product decisions in section 4, Claude suggested many of the options, and Susan chose, changed or approved them.
 
 ## 1. Goal
 
@@ -51,7 +51,7 @@ File: `data/companies.csv`, 600 rows. Columns: `company_number, name, old_name, 
 
 All of these were checked against the file in Phase 1.
 
-## 4. Product decisions (Susan's)
+## 4. Product decisions (chosen, changed or approved by Susan)
 
 | # | Question | Susan's decision |
 |---|---|---|

@@ -4,7 +4,7 @@ Find the right company in a list of 600, even if you type the name wrong, use an
 
 **Live page:** https://susanchandra.github.io/company-search/
 
-All 600 companies are made up. This is a sample project, not an official register. It was built with Claude (Claude Code). The product decisions are mine and are listed in [docs/SPEC.md](docs/SPEC.md).
+All 600 companies are made up. This is a sample project, not an official register. It was built with Claude (Claude Code). Claude suggested many of the options, and I chose, changed or approved them. The decisions are listed in [docs/SPEC.md](docs/SPEC.md).
 
 ## What it does
 
