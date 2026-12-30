@@ -4,12 +4,14 @@ import type { Filters } from '../filters/filters.ts';
 import { groupByName } from '../lookalikes/lookalikes.ts';
 import { noteAbove } from '../search/explain.ts';
 import type { SearchOutcome, SearchResult } from '../search/types.ts';
+import { SearchIcon } from './SearchIcon.tsx';
 import { ResultList, type SeeAll } from './ResultList.tsx';
 
 const EXAMPLES = [
   { what: 'A misspelt name', query: 'vasundhara steel' },
   { what: 'An old name', query: 'Everline Foods' },
   { what: 'A company number', query: 'U84481UP1999PTC159184' },
+  { what: 'A name shared by 4 companies', query: 'Yashodeep Agro Private Limited' },
 ];
 
 type Props = {
@@ -58,6 +60,7 @@ function describe(props: Props): { heading: string; note?: string; body?: ReactN
                 <button type="button" className="example" onClick={() => onSearch(example.query)}>
                   <span>{example.what}</span>
                   <strong>{example.query}</strong>
+                  <SearchIcon />
                 </button>
               </li>
             ))}

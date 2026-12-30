@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SearchIcon } from './SearchIcon.tsx';
 
 type Props = { query: string; onType: (query: string) => void; onClear: () => void };
 
@@ -19,10 +20,7 @@ export function SearchBox({ query, onType, onClear }: Props) {
     >
       <label htmlFor="query" className="visually-hidden">Company name, old name or company number</label>
       <div className="search-field">
-        <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m15.5 15.5 5 5" />
-        </svg>
+        <SearchIcon />
         <input
           ref={input}
           id="query"
