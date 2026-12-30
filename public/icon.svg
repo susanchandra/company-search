@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round">
+  <!-- Two matching names under a magnifying glass. -->
+  <rect width="32" height="32" rx="7" fill="#0b5f60" stroke="none"/>
+  <circle cx="14" cy="14" r="8.5" stroke-width="2.75"/>
+  <path d="m20.5 20.5 5.5 5.5" stroke-width="3.5"/>
+  <path d="M10.75 12h6.5M10.75 16h6.5" stroke="#9fd6cd" stroke-width="2.25"/>
+</svg>
